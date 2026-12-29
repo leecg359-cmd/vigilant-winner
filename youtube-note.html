@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>유튜브 양면 현실 판독 & 주방실장 레시피 정밀 추출 노트 v2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+          },
+          colors: {
+            note: {
+              bg: '#EFF6FF',
+              card: '#FFFFFF',
+              ink: '#18181B',
+              sub: '#52525B',
+              accent: '#B91C1C',
+              accentDark: '#991B1B',
+              fii: '#2563EB',
+              chef: '#D97706',
+              border: '#E4E4E7'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #EFF6FF;
+      color: #18181B;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fiinote-paper {
+      background-color: #FFFDF9;
+      background-image: linear-gradient(to bottom, transparent 31px, #EFECE6 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+    .fiinote-paper-emerald {
+      background-color: #F6FEF9;
+      background-image: linear-gradient(to bottom, transparent 31px, #DCFCE7 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+    .touch-btn { min-height: 44px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 bg-blue-50/95 backdrop-blur-md border-b border-blue-200 pt-3 pb-2.5 px-4 shadow-sm">
+    <div class="max-w-2xl mx-auto">
+      <div class="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar mb-2 pb-0.5">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold shrink-0 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+            v2 통합: 채널 허브 · 양면 판독
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold shrink-0 flex items-center gap-1">
+            <span>👨‍🍳 주방실장 레시피 정밀 추출기 탑재</span>
+          </span>
+        </div>
+        <button type="button" onclick="openApiKeyModal()" id="apiKeyStatusBtn" class="px-2.5 py-1 rounded-lg bg-blue-100/70 hover:bg-zinc-200 text-zinc-700 text-[11px] font-extrabold shrink-0 border border-blue-200 transition">
+          🔑 API키 미설정
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path d="m4 4 3 3"/>
+              <path d="m20 4-3 3"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-zinc-900 leading-tight truncate">
+              유튜브 양면 판독 & 주방실장 추출기 v2
+            </h1>
+            <p class="text-[11px] text-zinc-500 font-medium truncate">😈+💎 양면 판독 · 👨‍🍳 100인분 비율/공정 정밀 추출 · FiiNote</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 mr-0.5">
+          <button onclick="openBatchModal()" class="touch-btn bg-amber-600 hover:bg-amber-500 active:scale-95 transition text-white text-xs font-extrabold px-2.5 py-2 rounded-xl shadow-sm flex items-center gap-1">
+            <span>📥 일괄</span>
+          </button>
+          <button onclick="openEditorModal(null, 'recipe')" class="touch-btn bg-amber-500 hover:bg-amber-600 active:scale-95 transition text-white text-xs font-extrabold px-2.5 py-2 rounded-xl shadow-sm flex items-center gap-1">
+            <span>👨‍🍳 레시피</span>
+          </button>
+          <button onclick="openEditorModal(null, 'dual')" class="touch-btn bg-rose-500 hover:bg-rose-600 active:scale-95 transition text-white text-xs font-extrabold px-2.5 py-2 rounded-xl shadow-sm flex items-center gap-1">
+            <span>+ 판독</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 검색창 + 글자 크기 조절 컨트롤 바 -->
+      <div class="flex items-center gap-2 mb-2.5">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="searchInput"
+            oninput="renderNotes()"
+            placeholder="메뉴명, 재료, 비율, 판독 내용 검색..."
+            class="w-full min-h-[44px] bg-blue-100/70 border border-blue-200 focus:border-zinc-400 focus:bg-white rounded-xl pl-9 pr-8 py-2 text-sm sm:text-base text-zinc-800 placeholder-zinc-400 outline-none transition"
+          />
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 p-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center bg-blue-100/70 border border-blue-200 rounded-xl p-1 shrink-0 min-h-[44px]" role="group" aria-label="글자 크기 조절">
+          <button type="button" data-font="sm" onclick="setFontSize('sm')" class="font-size-btn px-2 py-1.5 rounded-lg text-xs font-bold text-zinc-600 transition">작게</button>
+          <button type="button" data-font="md" onclick="setFontSize('md')" class="font-size-btn px-2 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white transition">보통</button>
+          <button type="button" data-font="lg" onclick="setFontSize('lg')" class="font-size-btn px-2 py-1.5 rounded-lg text-xs font-bold text-zinc-600 transition">크게</button>
+        </div>
+      </div>
+
+      <!-- 카테고리 필터 탭 + 카테고리 편집 버튼 -->
+      <div class="flex items-center gap-1.5">
+        <div id="categoryTabs" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <button
+          type="button"
+          onclick="openCategoryModal()"
+          class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-blue-100/70 hover:bg-zinc-200 active:scale-95 text-zinc-800 border border-blue-200 shrink-0 transition flex items-center gap-1"
+          title="카테고리 추가·수정·삭제"
+        >
+          <span>⚙️ 편집</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 영역 -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-3 pb-28 space-y-4">
+
+    <!-- 섹션 1: 구독 채널 메인 허브 -->
+    <section class="bg-white rounded-2xl border border-blue-200/90 p-3.5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-sm font-extrabold text-zinc-900">📡 구독 채널 허브</span>
+          <span id="channelCountBadge" class="px-2 py-0.5 rounded-md bg-blue-100/70 text-zinc-600 text-[11px] font-bold">2개</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openChannelModal()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-100/70 hover:bg-zinc-200 active:scale-95 transition text-xs font-extrabold text-zinc-800">
+            + 채널 추가
+          </button>
+          <button onclick="toggleChannelHub()" id="toggleHubBtn" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-bold text-zinc-500 hover:bg-blue-100/70 transition">
+            접기
+          </button>
+        </div>
+      </div>
+
+      <div id="channelHubBody" class="space-y-2.5">
+        <p class="text-[11px] text-zinc-500 leading-relaxed">
+          요리 채널이나 비즈니스 채널의 <b>유튜브 메인 열기</b>에서 영상 링크들을 복사해 <b>일괄 수집</b>으로 한 번에 등록하고, 주방실장 레시피 추출 또는 양면 판독을 실행하세요.
+        </p>
+
+        <div id="channelFilterChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="channelsList" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- 섹션 1.5: 통합 검색 (유튜브 · 핀터레스트) -->
+    <section class="bg-white rounded-2xl border border-blue-200/90 p-3.5 shadow-xs">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <span class="text-sm font-extrabold text-zinc-900">🔎 통합 검색 <span class="text-[11px] font-bold text-zinc-400">유튜브 · 핀터레스트</span></span>
+        <button onclick="toggleSearchHub()" id="toggleSearchBtn" class="min-h-[36px] px-2.5 py-1.5 rounded-xl text-xs font-bold text-zinc-500 hover:bg-blue-100/70 transition">접기</button>
+      </div>
+
+      <div id="searchHubBody" class="space-y-2.5">
+        <div class="relative">
+          <input type="search" id="webSearchQ" enterkeyhint="search"
+            onkeydown="if(event.key==='Enter'){runWebSearch('youtube')}"
+            placeholder="예: 제육볶음, 단체급식 국, 플레이팅 아이디어..."
+            class="w-full min-h-[46px] bg-blue-100/70 border border-blue-200 focus:border-zinc-400 focus:bg-white rounded-xl px-3.5 py-2 text-base text-zinc-800 placeholder-zinc-400 outline-none transition" />
+        </div>
+
+        <div id="searchSuffixChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="runWebSearch('youtube')" class="touch-btn bg-red-600 hover:bg-red-700 active:scale-95 transition text-white text-sm font-extrabold px-3 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5">
+            <span>▶ 유튜브 검색</span>
+          </button>
+          <button onclick="runWebSearch('pinterest')" class="touch-btn bg-rose-700 hover:bg-rose-800 active:scale-95 transition text-white text-sm font-extrabold px-3 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-1.5">
+            <span>📌 핀터레스트 검색</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold text-zinc-500 shrink-0">유튜브 정렬</span>
+          <select id="ytSortSelect" class="flex-1 min-h-[36px] rounded-lg bg-blue-100/70 border border-blue-200 text-xs font-bold text-zinc-700 px-2 py-1 outline-none">
+            <option value="">관련성순</option>
+            <option value="CAI=">최근 업로드순</option>
+            <option value="CAM=">조회수순</option>
+            <option value="CAE=">평점순</option>
+          </select>
+        </div>
+
+        <div id="searchHistoryWrap" class="hidden">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold text-zinc-500">최근 검색어</span>
+            <button onclick="clearSearchHistory()" class="text-[11px] font-bold text-zinc-400 hover:text-zinc-700 px-1.5 py-0.5">지우기</button>
+          </div>
+          <div id="searchHistoryChips" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-3 space-y-2">
+          <div class="text-[11px] font-extrabold text-zinc-700">🔗 검색한 링크 가져오기</div>
+          <p class="text-[11px] text-zinc-500 leading-relaxed">검색 결과에서 마음에 든 영상/핀의 링크를 복사한 뒤 아래 버튼을 누르세요. 유튜브는 문서 등록, 핀터레스트는 핀 보관함에 저장됩니다.</p>
+          <textarea id="pasteLinkInput" rows="2" placeholder="링크를 붙여넣기 (여러 줄 가능)" class="w-full rounded-xl border border-zinc-300 focus:border-zinc-900 p-2.5 text-sm outline-none transition"></textarea>
+          <div class="flex items-center gap-2">
+            <button onclick="pasteClipboardToLinkInput()" class="touch-btn flex-1 py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 active:scale-95 transition text-xs font-extrabold text-zinc-800">📋 클립보드 붙여넣기</button>
+            <button onclick="importSearchLinks()" class="touch-btn flex-1 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 transition text-xs font-extrabold text-white">가져오기</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold text-zinc-800">📌 핀 보관함 <span id="pinCountBadge" class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px] font-bold">0</span></span>
+          </div>
+          <div id="pinsList" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션 2: 수집된 1제목 1문서 리스트 -->
+    <section>
+      <div class="flex items-center justify-between text-xs text-zinc-500 mb-2.5 px-0.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="noteCountLabel" class="font-semibold">총 0개의 문서</span>
+          <span id="activeChannelFilterLabel" class="hidden px-2 py-0.5 rounded-md bg-red-100 text-red-800 text-[11px] font-bold truncate"></span>
+        </div>
+        <span class="text-[11px] text-zinc-400 shrink-0">카드 터치 → FiiNote 전송</span>
+      </div>
+
+      <div id="notesList" class="space-y-3.5"></div>
+
+      <div id="emptyState" class="hidden bg-white rounded-2xl border border-blue-200 p-8 text-center mt-2">
+        <p class="text-base font-bold text-zinc-700 mb-1">표시할 문서가 없습니다</p>
+        <p class="text-xs text-zinc-500 mb-4">'👨‍🍳 레시피' 버튼으로 유튜브 요리 레시피를 정밀 추출하거나 '+ 판독'으로 영상을 등록하세요.</p>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <button onclick="openEditorModal(null, 'recipe')" class="touch-btn bg-amber-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl">
+            👨‍🍳 주방실장 레시피 추출
+          </button>
+          <button onclick="openBatchModal()" class="touch-btn bg-amber-600 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl">
+            📥 여러 URL 일괄 수집
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 하단 데이터 관리 & 백업 바 -->
+  <footer class="fixed bottom-0 inset-x-0 z-20 bg-blue-50/95 backdrop-blur border-t border-blue-200 px-3 py-2">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <button onclick="exportJSON()" class="touch-btn flex-1 py-2 px-2 rounded-xl bg-blue-100/70 hover:bg-zinc-200 active:scale-95 transition text-xs font-extrabold text-zinc-700 flex items-center justify-center gap-1.5">
+        <span>💾 JSON 백업</span>
+      </button>
+
+      <label class="touch-btn flex-1 py-2 px-2 rounded-xl bg-blue-100/70 hover:bg-zinc-200 active:scale-95 transition text-xs font-extrabold text-zinc-700 flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>📂 JSON 복원</span>
+        <input type="file" id="jsonFileInput" accept=".json" onchange="importJSON(event)" class="hidden" />
+      </label>
+
+      <button onclick="exportAllTXT()" class="touch-btn flex-1 py-2 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 active:scale-95 transition text-xs font-extrabold text-blue-700 flex items-center justify-center gap-1.5">
+        <span class="whitespace-nowrap">📄 TXT 저장</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- API 키 설정 모달 -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-zinc-900">🔑 Gemini API 키 설정</h3>
+        <button onclick="closeApiKeyModal()" class="p-1.5 rounded-lg text-zinc-500 hover:bg-blue-100/70">✕</button>
+      </div>
+      <p class="text-xs text-zinc-600 leading-relaxed">
+        입력한 키는 이 브라우저의 <code>localStorage</code>에만 저장되며, AI 레시피 추출 및 양면 판독 요청 시 사용됩니다.
+      </p>
+      <input
+        type="password"
+        id="geminiApiKeyInput"
+        placeholder="AIzaSy..."
+        class="w-full min-h-[44px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3.5 py-2 text-sm font-mono outline-none"
+      />
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="clearGeminiApiKey()" class="touch-btn px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-xs font-extrabold text-red-700">삭제</button>
+        <button type="button" onclick="closeApiKeyModal()" class="touch-btn px-3.5 py-2.5 rounded-xl bg-blue-100/70 hover:bg-zinc-200 text-xs font-bold text-zinc-700">취소</button>
+        <button type="button" onclick="saveGeminiApiKey()" class="touch-btn flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-extrabold text-white">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 카테고리 편집 모달 -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg h-[90vh] sm:h-auto sm:max-h-[88vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-blue-200 flex items-center justify-between bg-blue-50/60 shrink-0">
+        <div>
+          <h2 class="text-base font-extrabold text-zinc-900">🗂️ 카테고리 편집</h2>
+          <p class="text-[11px] text-zinc-500">카테고리를 추가·수정·순서 변경·삭제할 수 있습니다.</p>
+        </div>
+        <button onclick="closeCategoryModal()" class="touch-btn px-3 py-2 rounded-xl text-zinc-500 hover:bg-zinc-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-3 space-y-2">
+          <label class="block text-xs font-extrabold text-zinc-800">새 카테고리 추가</label>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="newCategoryInput"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addNewCategory();}"
+              placeholder="예: 급식메뉴, 숏폼기획, 세무/회계"
+              class="flex-1 min-h-[42px] rounded-xl border border-zinc-300 focus:border-zinc-900 bg-white px-3 py-2 text-sm outline-none"
+            />
+            <button type="button" onclick="addNewCategory()" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-xs font-extrabold shrink-0 transition">
+              + 추가
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-zinc-800">카테고리 목록 (<span id="catModalCount">0</span>개)</span>
+            <button type="button" onclick="resetDefaultCategories()" class="text-[11px] font-bold text-zinc-500 hover:text-zinc-900 underline">기본값 복원</button>
+          </div>
+          <div id="categoryManageList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-blue-50/60 border-t border-blue-200 flex items-center justify-end shrink-0">
+        <button onclick="closeCategoryModal()" class="touch-btn px-5 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-extrabold">
+          완료
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 노트 상세 보기 & FiiNote 내보내기 모달 -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl h-[94vh] sm:h-auto sm:max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-blue-200 flex items-center justify-between gap-2 bg-blue-50/60 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <span id="detailModeBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-600 text-white shrink-0">👨‍🍳 레시피 추출</span>
+          <span id="detailChannelBadge" class="hidden px-2.5 py-1 rounded-lg text-xs font-extrabold bg-red-100 text-red-800 shrink-0">📡 채널</span>
+          <span id="detailCatBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 text-white shrink-0">카테고리</span>
+          <span id="detailDate" class="text-xs text-zinc-500 truncate">2026-12-12</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="editCurrentNote()" class="touch-btn px-3.5 py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-xs sm:text-sm font-bold text-zinc-800 transition">수정</button>
+          <button onclick="requestDeleteCurrentNote()" class="touch-btn px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-xs sm:text-sm font-bold text-red-700 transition">삭제</button>
+          <button onclick="closeDetailModal()" class="touch-btn px-3 py-2 rounded-xl text-zinc-500 hover:bg-zinc-200 transition" aria-label="닫기">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="detailScrollBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 id="detailTitle" class="text-lg sm:text-xl font-extrabold text-zinc-900 leading-snug mb-2.5"></h2>
+
+          <a id="detailThumbCard" href="#" target="_blank" rel="noopener noreferrer" class="hidden block group rounded-2xl overflow-hidden border border-blue-200 bg-zinc-900 relative aspect-video max-h-56 mx-auto shadow-xs">
+            <img id="detailThumbImg" src="" alt="유튜브 썸네일" class="w-full h-full object-cover group-hover:opacity-90 transition" onerror="document.getElementById('detailThumbCard').classList.add('hidden')" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-3">
+              <span id="detailUrlText" class="text-xs text-white/95 font-mono truncate max-w-[75%]"></span>
+              <span class="bg-red-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg flex items-center gap-1 shrink-0">
+                ▶ 유튜브 열기
+              </span>
+            </div>
+          </a>
+
+          <a id="detailUrlLinkFallback" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-blue-600 hover:underline break-all bg-blue-50 px-3.5 py-2.5 rounded-xl">
+            <span id="detailUrlFallbackText"></span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5">
+          <div id="detailCardA" class="bg-red-50 border border-red-200 rounded-2xl p-3.5">
+            <div id="detailCardALabel" class="text-xs font-extrabold text-red-700 mb-1">😈 악마적 판독 한 줄 요약</div>
+            <p id="detailDevilOneLiner" class="readable-text text-base font-bold text-zinc-900 leading-relaxed"></p>
+          </div>
+
+          <div id="detailCardB" class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+            <div id="detailCardBLabel" class="text-xs font-extrabold text-emerald-800 mb-1">💎 현실화 가능 핵심 조각</div>
+            <p id="detailRealOneLiner" class="readable-text text-base font-bold text-zinc-900 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-zinc-700 mb-1.5">📌 영상 자막 / 계량 원문 메모</div>
+          <div id="detailSummary" class="readable-text text-base text-zinc-700 whitespace-pre-wrap leading-relaxed"></div>
+        </div>
+
+        <div id="detailBoxA" class="border border-amber-200/90 rounded-2xl overflow-hidden shadow-xs">
+          <div id="detailBoxAHeader" class="bg-amber-100/80 px-4 py-2.5 border-b border-amber-200 flex items-center justify-between">
+            <span id="detailPartATitle" class="text-xs sm:text-sm font-extrabold text-amber-950">파트 A. 상세 분석</span>
+            <span class="text-[11px] font-semibold text-amber-800">FiiNote 보관용</span>
+          </div>
+          <div id="detailDevilReport" class="fiinote-paper readable-text px-4 py-3 text-base text-zinc-800 whitespace-pre-wrap break-words"></div>
+        </div>
+
+        <div id="detailBoxB" class="border border-emerald-200 rounded-2xl overflow-hidden shadow-xs">
+          <div id="detailBoxBHeader" class="bg-emerald-100/80 px-4 py-2.5 border-b border-emerald-200 flex items-center justify-between">
+            <span id="detailPartBTitle" class="text-xs sm:text-sm font-extrabold text-emerald-950">파트 B. 실전 적용 포인트</span>
+            <span class="text-[11px] font-semibold text-emerald-800">현장 적용</span>
+          </div>
+          <div id="detailRealReport" class="fiinote-paper-emerald readable-text px-4 py-3 text-base text-zinc-800 whitespace-pre-wrap break-words"></div>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-white border-t border-blue-200 shrink-0">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="copyForFiiNote()" class="touch-btn w-full py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] transition text-white text-sm sm:text-base font-extrabold shadow-sm flex items-center justify-center gap-2">
+            <span>📋 FiiNote용 서식 복사</span>
+          </button>
+
+          <button id="shareFiiNoteBtn" onclick="shareToFiiNote()" class="touch-btn w-full py-3 px-4 rounded-2xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] transition text-white text-sm sm:text-base font-extrabold shadow-sm flex items-center justify-center gap-2">
+            <span>📤 공유하기로 FiiNote 보내기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 등록 / 수정 & 주방실장 레시피 추출 / 양면 판독 모달 -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl h-[95vh] sm:h-auto sm:max-h-[93vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-blue-200 flex items-center justify-between bg-blue-50/60 shrink-0">
+        <h2 id="editorModalTitle" class="text-base sm:text-lg font-extrabold text-zinc-900">유튜브 문서 등록</h2>
+        <button onclick="closeEditorModal()" class="touch-btn px-3 py-2 rounded-xl text-zinc-500 hover:bg-zinc-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <input type="hidden" id="editNoteId" />
+
+        <div class="grid grid-cols-2 gap-2 bg-blue-100/70 p-1.5 rounded-2xl border border-blue-200">
+          <button type="button" id="modeBtnRecipe" onclick="setEditorMode('recipe')" class="touch-btn rounded-xl py-2 px-3 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-amber-600 text-white shadow-xs">
+            <span>👨‍🍳 주방실장 레시피 정밀 추출</span>
+          </button>
+          <button type="button" id="modeBtnDual" onclick="setEditorMode('dual')" class="touch-btn rounded-xl py-2 px-3 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-zinc-600 hover:bg-zinc-200">
+            <span>😈+💎 양면 현실 판독</span>
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-extrabold text-zinc-700 mb-1.5">1. 유튜브 영상 링크 (URL)</label>
+          <input
+            type="url"
+            id="inputUrl"
+            oninput="handleUrlChange()"
+            placeholder="https://youtu.be/... 또는 https://www.youtube.com/watch?v=..."
+            class="w-full min-h-[46px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3.5 py-2.5 text-base outline-none transition"
+          />
+          <div id="previewThumbBox" class="hidden mt-2.5 rounded-2xl overflow-hidden border border-blue-200 bg-zinc-900 relative aspect-video max-h-48">
+            <img id="previewThumbImg" src="" alt="미리보기" class="w-full h-full object-cover" />
+            <span id="previewVideoIdBadge" class="absolute bottom-2 right-2 bg-black/75 text-white text-xs font-mono px-2.5 py-1 rounded-lg"></span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label id="labelTitle" class="block text-xs sm:text-sm font-extrabold text-zinc-700 mb-1.5">2. 메뉴명 / 영상 제목 *</label>
+            <input
+              type="text"
+              id="inputTitle"
+              placeholder="예: 단체급식 100인분 제육볶음 황금비율 양념장 레시피"
+              class="w-full min-h-[46px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3.5 py-2.5 text-base outline-none transition"
+            />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs sm:text-sm font-extrabold text-zinc-700 mb-1.5">출처 구독 채널</label>
+              <select id="inputChannelId" class="w-full min-h-[46px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3 py-2.5 text-base bg-white outline-none transition">
+                <option value="">(채널 미지정 / 개별 영상)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs sm:text-sm font-extrabold text-zinc-700">카테고리</label>
+                <button type="button" onclick="openCategoryModal('inputCategory')" class="text-[11px] font-extrabold text-blue-600 hover:underline">카테고리 편집</button>
+              </div>
+              <select id="inputCategory" class="w-full min-h-[46px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3 py-2.5 text-base bg-white outline-none transition"></select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label id="labelSummary" class="text-xs sm:text-sm font-extrabold text-zinc-700">3. 영상 자막 / 계량 원문 / 조리 메모</label>
+          </div>
+          <textarea
+            id="inputSummary"
+            rows="4"
+            placeholder="유튜브 더보기란의 재료 목록, 자막(스크립트), 또는 계량 비율 메모를 붙여넣으세요."
+            class="w-full rounded-xl border border-zinc-300 focus:border-zinc-900 p-3.5 text-base outline-none transition leading-relaxed"
+          ></textarea>
+        </div>
+
+        <div id="aiEnginePanel" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-zinc-900 space-y-3">
+          <div class="flex items-center justify-between gap-2 bg-black/5 rounded-xl px-3 py-2">
+            <span class="text-[11px] font-bold opacity-80 truncate">🔑 키가 안 먹히면 여기서 바로 교체</span>
+            <button type="button" onclick="openApiKeyModal()" class="px-2.5 py-1 rounded-lg bg-white text-zinc-900 text-[11px] font-extrabold shrink-0 shadow-2xs">API키 설정</button>
+          </div>
+          <div>
+            <div id="aiEngineTitle" class="text-xs font-extrabold text-amber-800">👨‍🍳 주방실장 유튜브 레시피 정밀 추출 엔진 v2</div>
+            <div id="aiEngineDesc" class="text-xs text-amber-900/80 mt-0.5">계량(g/ml)·정수 비율(1:1:0.5)·조리 타임라인과 100인분 대량 조리/회전솥·오븐 전환 포인트를 추출합니다.</div>
+          </div>
+
+          <div id="recipeScaleOptions" class="flex items-center gap-2 flex-wrap bg-white/80 border border-amber-200/70 p-2.5 rounded-xl">
+            <span class="text-xs font-bold text-amber-800">목표 기준 인분 환산:</span>
+            <select id="recipeTargetServings" class="min-h-[36px] rounded-lg bg-white border border-amber-300 text-zinc-900 text-xs font-extrabold px-2.5 py-1 outline-none">
+              <option value="원본 기준 + 100인분 환산 병기" selected>원본 기준 + 100인분 환산 병기 (추천)</option>
+              <option value="100인분 구내식당 대량 기준">100인분 구내식당 대량 기준 집중</option>
+              <option value="500인분 대형 급식 기준">500인분 대형 급식 기준</option>
+              <option value="업소용 10인분(호프/식당) 기준">업소용 10인분(호프/식당) 기준</option>
+              <option value="영상 원본 계량 그대로 정밀 추출">영상 원본 계량 그대로 정밀 추출</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              id="runAiBtn"
+              onclick="runAiExtraction()"
+              class="touch-btn w-full bg-amber-500 hover:bg-amber-400 active:scale-95 transition text-zinc-950 text-sm font-extrabold px-3.5 py-3 rounded-xl shadow-md flex items-center justify-center gap-1.5"
+            >
+              <span id="runAiBtnText">👨‍🍳 AI 레시피 정밀 추출 실행</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="pasteFromClipboardToReport()"
+              class="touch-btn w-full bg-white hover:bg-amber-100 active:scale-95 transition text-amber-900 border border-amber-300 text-sm font-bold px-3.5 py-3 rounded-xl flex items-center justify-center gap-1.5"
+            >
+              <span>📋 클립보드 결과 붙여넣기</span>
+            </button>
+          </div>
+
+          <div id="aiErrorBox" class="hidden rounded-xl bg-red-950/90 border border-red-400/70 text-red-100 px-3 py-2.5 text-xs leading-relaxed break-words"></div>
+          <div id="aiLoadingBar" class="hidden pt-1">
+            <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-800 font-semibold">
+              <svg class="animate-spin h-4 w-4 text-amber-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span id="aiLoadingText">재료 계량·비율·공정과 주방실장 현장 노하우를 정밀 추출 중...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label id="labelOneLinerA" class="block text-xs sm:text-sm font-extrabold text-amber-800 mb-1.5">4-1. ⚖️ 양념장 황금비율 & 핵심 계량 요약</label>
+            <input type="text" id="inputDevilOneLiner" class="w-full min-h-[46px] rounded-xl border border-amber-300 focus:border-amber-600 px-3.5 py-2.5 text-base outline-none transition" />
+          </div>
+          <div>
+            <label id="labelOneLinerB" class="block text-xs sm:text-sm font-extrabold text-emerald-700 mb-1.5">4-2. 🔥 주방실장 핵심 공정 & 대량 조리 포인트</label>
+            <input type="text" id="inputRealOneLiner" class="w-full min-h-[46px] rounded-xl border border-emerald-200 focus:border-emerald-600 px-3.5 py-2.5 text-base outline-none transition" />
+          </div>
+        </div>
+
+        <div>
+          <label id="labelReportA" class="block text-xs sm:text-sm font-extrabold text-zinc-800 mb-1.5">5-1. 파트 A. [⚖️ 정밀 재료 계량표 & 비율 공식] *</label>
+          <textarea id="inputDevilReport" rows="7" class="w-full rounded-xl border border-zinc-300 focus:border-zinc-900 p-3.5 text-base outline-none transition leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <label id="labelReportB" class="block text-xs sm:text-sm font-extrabold text-emerald-800 mb-1.5">5-2. 파트 B. [🔥 조리 공정 타임라인 & 주방실장 현장 팁]</label>
+          <textarea id="inputRealReport" rows="7" class="w-full rounded-xl border border-emerald-300 focus:border-emerald-700 p-3.5 text-base outline-none transition leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-blue-50/60 border-t border-blue-200 flex items-center gap-2 shrink-0">
+        <button onclick="copyEditorDraftForFiiNote()" class="touch-btn px-3.5 py-3 rounded-2xl bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs sm:text-sm font-extrabold transition shrink-0">
+          📋 서식 복사
+        </button>
+        <button onclick="closeEditorModal()" class="touch-btn px-4 py-3 rounded-2xl bg-zinc-200 hover:bg-zinc-300 text-zinc-800 text-sm font-bold transition shrink-0">
+          취소
+        </button>
+        <button onclick="saveNote()" class="touch-btn flex-1 py-3 rounded-2xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white text-sm sm:text-base font-extrabold shadow-sm transition">
+          1제목 1문서로 저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 모달 -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="space-y-1.5">
+        <h3 class="text-base font-extrabold text-zinc-900">이 문서를 삭제할까요?</h3>
+        <p class="text-sm text-zinc-500 leading-relaxed">삭제된 문서는 브라우저 저장소에서 제거됩니다. 필요시 먼저 JSON 백업을 받아두세요.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="closeDeleteModal()" class="touch-btn flex-1 py-2.5 rounded-xl bg-blue-100/70 hover:bg-zinc-200 text-sm font-bold text-zinc-700">취소</button>
+        <button onclick="confirmDeleteNote()" class="touch-btn flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-sm font-bold text-white">영구 삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 구독 채널 추가 / 수정 모달 -->
+  <div id="channelModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-blue-200 flex items-center justify-between bg-blue-50/60">
+        <h2 id="channelModalTitle" class="text-base font-extrabold text-zinc-900">📡 구독 채널 추가</h2>
+        <button onclick="closeChannelModal()" class="touch-btn px-3 py-2 rounded-xl text-zinc-500 hover:bg-zinc-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto max-h-[80vh]">
+        <input type="hidden" id="editChannelId" />
+
+        <div>
+          <label class="block text-xs sm:text-sm font-extrabold text-zinc-700 mb-1">채널 이름 *</label>
+          <input type="text" id="inputChannelName" placeholder="예: 백종원 PAIK JONG WON, 우리동네사장" class="w-full min-h-[46px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3.5 py-2.5 text-base outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-extrabold text-zinc-700 mb-1">채널 메인 URL 또는 @핸들 *</label>
+          <input type="text" id="inputChannelUrl" placeholder="https://www.youtube.com/@핸들 또는 검색어" class="w-full min-h-[46px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3.5 py-2.5 text-base outline-none" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs sm:text-sm font-extrabold text-zinc-700">기본 카테고리</label>
+            <button type="button" onclick="openCategoryModal('inputChannelCategory')" class="text-[11px] font-extrabold text-blue-600 hover:underline">카테고리 편집</button>
+          </div>
+          <select id="inputChannelCategory" class="w-full min-h-[46px] rounded-xl border border-zinc-300 focus:border-zinc-900 px-3 py-2.5 text-base bg-white outline-none"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-extrabold text-zinc-700 mb-1">채널 관찰 메모</label>
+          <textarea id="inputChannelMemo" rows="3" placeholder="예: 업소용 대용량 레시피 비율과 불 조절 팁이 정확한 채널" class="w-full rounded-xl border border-zinc-300 focus:border-zinc-900 p-3 text-base outline-none leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-blue-50/60 border-t border-blue-200 flex items-center gap-2">
+        <button id="deleteChannelBtn" onclick="deleteEditingChannel()" class="hidden touch-btn px-3.5 py-3 rounded-2xl bg-red-50 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-extrabold">
+          채널 삭제
+        </button>
+        <button onclick="closeChannelModal()" class="touch-btn px-4 py-3 rounded-2xl bg-zinc-200 hover:bg-zinc-300 text-zinc-800 text-sm font-bold">
+          취소
+        </button>
+        <button onclick="saveChannel()" class="touch-btn flex-1 py-3 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-extrabold">
+          채널 저장
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 다중 URL 일괄 수집 모달 -->
+  <div id="batchModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl h-[94vh] sm:h-auto sm:max-h-[92vh] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-blue-200 flex items-center justify-between bg-blue-50/60 shrink-0">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-zinc-900">📥 채널 영상 URL 일괄 수집 & 추출</h2>
+          <p class="text-[11px] text-zinc-500">여러 영상 링크를 한 번에 담아 레시피 정밀 추출 또는 양면 현실 판독을 실행합니다.</p>
+        </div>
+        <button onclick="closeBatchModal()" class="touch-btn px-3 py-2 rounded-xl text-zinc-500 hover:bg-zinc-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div class="bg-blue-50/60 border border-blue-200 rounded-2xl p-3.5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-extrabold text-zinc-700 mb-1">1. 대상 구독 채널</label>
+              <select id="batchChannelSelect" onchange="onBatchChannelChange()" class="w-full min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-bold outline-none">
+                <option value="">(채널 미지정)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-extrabold text-zinc-700">적용 카테고리</label>
+                <button type="button" onclick="openCategoryModal('batchCategorySelect')" class="text-[11px] font-extrabold text-blue-600 hover:underline">편집</button>
+              </div>
+              <select id="batchCategorySelect" class="w-full min-h-[44px] rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-bold outline-none"></select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] text-zinc-500">채널 메인에서 영상 여러 개의 링크를 복사해 오세요.</span>
+            <button type="button" onclick="openSelectedBatchChannelMain()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-red-600 hover:bg-rose-500 text-white text-xs font-extrabold shrink-0">
+              유튜브 채널 메인 열기 ↗
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-1.5">
+          <label class="block text-xs font-extrabold text-amber-950">일괄 AI 분석 엔진 선택</label>
+          <select id="batchEngineMode" class="w-full min-h-[42px] rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-zinc-900 outline-none">
+            <option value="recipe">👨‍🍳 주방실장 레시피 정밀 추출 v2 (원본 + 100인분 환산/비율)</option>
+            <option value="dual">😈+💎 유튜브 양면 현실 판독 (과장 해부 + 현실 조각)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label class="text-xs sm:text-sm font-extrabold text-zinc-800">2. 복사한 유튜브 URL 일괄 붙여넣기</label>
+            <button type="button" onclick="pasteAndExtractBatchUrls()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shrink-0">
+              📋 클립보드에서 URL 추출
+            </button>
+          </div>
+          <textarea
+            id="batchRawInput"
+            rows="4"
+            oninput="parseBatchUrlsFromInput()"
+            placeholder="유튜브 채널이나 공유하기에서 복사한 여러 줄의 URL을 붙여넣으세요."
+            class="w-full rounded-xl border border-zinc-300 focus:border-zinc-900 p-3 text-sm font-mono outline-none leading-relaxed"
+          ></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="batchExtractedCount" class="text-xs sm:text-sm font-extrabold text-zinc-800">3. 추출된 영상 선택 (0개)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleAllBatchItems(true)" class="px-2.5 py-1 rounded-lg bg-blue-100/70 hover:bg-zinc-200 text-xs font-bold text-zinc-700">전체 선택</button>
+              <button type="button" onclick="toggleAllBatchItems(false)" class="px-2.5 py-1 rounded-lg bg-blue-100/70 hover:bg-zinc-200 text-xs font-bold text-zinc-700">전체 해제</button>
+            </div>
+          </div>
+
+          <div id="batchChecklistContainer" class="space-y-2.5">
+            <div class="bg-blue-50/60 border border-dashed border-zinc-300 rounded-2xl p-6 text-center text-xs text-zinc-500">
+              위 입력칸에 유튜브 링크들을 붙여넣으면 썸네일과 영상 카드가 자동으로 추출됩니다.
+            </div>
+          </div>
+        </div>
+
+        <label class="flex items-start gap-2.5 bg-blue-100/70 border border-blue-200 rounded-2xl p-3.5 cursor-pointer">
+          <input type="checkbox" id="batchRunAiCheckbox" checked class="mt-1 w-4 h-4 accent-amber-600" />
+          <div class="text-xs leading-relaxed">
+            <span class="font-extrabold text-zinc-900 block">선택한 영상 전체에 AI 정밀 추출/판독 일괄 실행</span>
+            <span class="text-zinc-600">문서 생성과 동시에 선택한 엔진(주방실장 레시피 추출 또는 양면 판독)으로 내용을 자동 채웁니다.</span>
+          </div>
+        </label>
+
+        <div id="batchProgressBox" class="hidden bg-amber-600 text-white rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="batchProgressText" class="text-amber-800">일괄 처리 준비 중...</span>
+            <span id="batchProgressPercent">0%</span>
+          </div>
+          <div class="w-full h-2 bg-zinc-700 rounded-full overflow-hidden">
+            <div id="batchProgressBar" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-blue-50/60 border-t border-blue-200 flex items-center gap-2 shrink-0">
+        <button onclick="closeBatchModal()" class="touch-btn px-4 py-3 rounded-2xl bg-zinc-200 hover:bg-zinc-300 text-zinc-800 text-sm font-bold">
+          닫기
+        </button>
+        <button id="batchSubmitBtn" onclick="submitBatchVideos()" class="touch-btn flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white text-sm sm:text-base font-extrabold shadow-sm transition">
+          선택한 0개 영상 한 번에 문서 생성
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 박스 -->
+  <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2 max-w-[92vw]">
+    <div id="toastText" class="bg-zinc-900/95 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-lg border border-zinc-700 text-center">
+      알림 메시지
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'yt_dual_reality_notes_v6';
+    const CHANNELS_STORAGE_KEY = 'yt_subscribed_channels_v6';
+    const CATEGORIES_STORAGE_KEY = 'yt_custom_categories_v1';
+    const FONT_SIZE_KEY = 'yt_dual_reality_fontsize_v1';
+    const API_KEY_STORAGE_KEY = 'yt_gemini_api_key_v1';
+    const SEARCH_HISTORY_KEY = 'yt_search_history_v1';
+    const PINS_STORAGE_KEY = 'yt_pinterest_pins_v1';
+    const SEARCH_SUFFIXES = ['레시피', '100인분', '단체급식', '업소용', '양념장', '플레이팅'];
+
+    const DEFAULT_CATEGORIES = ['요리/레시피', '부업/창업', '재테크/투자', 'AI/자동화', '기타'];
+    const MODAL_IDS = ['apiKeyModal', 'categoryModal', 'detailModal', 'editorModal', 'channelModal', 'batchModal', 'deleteConfirmModal'];
+
+    let categories = [];
+    let categoryReturnSelectId = null;
+    let notes = [];
+    let channels = [];
+    let searchHistory = [];
+    let pins = [];
+    let currentCategory = '전체';
+    let currentChannelFilter = 'ALL';
+    let selectedNoteId = null;
+    let currentFontSize = 'md';
+    let currentEditorMode = 'recipe';
+    let batchExtractedItems = [];
+    let isChannelHubOpen = true;
+
+    const DEFAULT_SAMPLE_CHANNELS = [];
+    const DEFAULT_SAMPLE_NOTES = [];
+
+    function syncBodyScrollLock() {
+      const anyOpen = MODAL_IDS.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+      document.body.style.overflow = anyOpen ? 'hidden' : '';
+    }
+
+    function getGeminiApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateApiKeyBadge() {
+      const btn = document.getElementById('apiKeyStatusBtn');
+      if (!btn) return;
+      const hasKey = Boolean(getGeminiApiKey());
+      btn.textContent = hasKey ? '🔑 API키 연결됨' : '🔑 API키 미설정';
+      btn.className = hasKey
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-extrabold shrink-0 border border-emerald-200 transition'
+        : 'px-2.5 py-1 rounded-lg bg-blue-100/70 hover:bg-zinc-200 text-zinc-700 text-[11px] font-extrabold shrink-0 border border-blue-200 transition';
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('geminiApiKeyInput').value = getGeminiApiKey();
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function saveGeminiApiKey() {
+      const key = document.getElementById('geminiApiKeyInput').value.trim();
+      try {
+        if (key) localStorage.setItem(API_KEY_STORAGE_KEY, key);
+        else localStorage.removeItem(API_KEY_STORAGE_KEY);
+      } catch (e) {}
+      updateApiKeyBadge();
+      closeApiKeyModal();
+      showToast(key ? '🔑 Gemini API 키가 저장되었습니다.' : 'API 키가 비워졌습니다.');
+    }
+
+    function clearGeminiApiKey() {
+      document.getElementById('geminiApiKeyInput').value = '';
+      try { localStorage.removeItem(API_KEY_STORAGE_KEY); } catch (e) {}
+      updateApiKeyBadge();
+      showToast('저장된 API 키를 삭제했습니다.');
+    }
+
+    const YT_ID_REGEX_SOURCE = '(?:https?:\\/\\/)?(?:www\\.|m\\.|music\\.)?(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?(?:.*&)?v=|shorts\\/|embed\\/|live\\/|v\\/))([a-zA-Z0-9_-]{11})';
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const match = url.trim().match(new RegExp(YT_ID_REGEX_SOURCE));
+      return match && match[1] ? match[1] : '';
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2800);
+    }
+
+    function copyTextSafely(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+        return true;
+      }
+      return fallbackCopyText(text);
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function setFontSize(size, save = true) {
+      currentFontSize = size;
+      if (save) localStorage.setItem(FONT_SIZE_KEY, size);
+      document.querySelectorAll('.font-size-btn').forEach(btn => {
+        if (btn.dataset.font === size) {
+          btn.classList.add('bg-zinc-900', 'text-white');
+          btn.classList.remove('text-zinc-600');
+        } else {
+          btn.classList.remove('bg-zinc-900', 'text-white');
+          btn.classList.add('text-zinc-600');
+        }
+      });
+      applyReadableFontSize();
+    }
+
+    function applyReadableFontSize() {
+      const sizeMap = { sm: '14px', md: '16px', lg: '19px' };
+      const px = sizeMap[currentFontSize] || '16px';
+      document.querySelectorAll('.readable-text').forEach(el => { el.style.fontSize = px; });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateApiKeyBadge();
+      loadCategoriesFromStorage();
+      loadChannelsFromStorage();
+      loadNotesFromStorage();
+      setFontSize(localStorage.getItem(FONT_SIZE_KEY) || 'md', false);
+      renderCategoryTabs();
+      populateAllCategorySelects();
+      renderChannelHub();
+      renderNotes();
+      loadSearchState();
+      renderSearchHub();
+      checkShareSupport();
+    });
+
+    function loadCategoriesFromStorage() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CATEGORIES_STORAGE_KEY) || 'null');
+        categories = Array.isArray(parsed) && parsed.length ? parsed.map(c => String(c).trim()).filter(Boolean) : [...DEFAULT_CATEGORIES];
+      } catch (e) { categories = [...DEFAULT_CATEGORIES]; }
+    }
+    function saveCategoriesToStorage() { try { localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(categories)); } catch (e) {} }
+
+    function loadChannelsFromStorage() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CHANNELS_STORAGE_KEY) || 'null');
+        channels = Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_SAMPLE_CHANNELS];
+      } catch (e) { channels = [...DEFAULT_SAMPLE_CHANNELS]; }
+    }
+    function saveChannelsToStorage() { try { localStorage.setItem(CHANNELS_STORAGE_KEY, JSON.stringify(channels)); } catch (e) {} }
+
+    function loadNotesFromStorage() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        notes = Array.isArray(parsed) ? parsed : [...DEFAULT_SAMPLE_NOTES];
+      } catch (e) { notes = [...DEFAULT_SAMPLE_NOTES]; }
+    }
+    function saveNotesToStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); } catch (e) { showToast('저장 공간이 부족합니다.'); } }
+
+    function getDefaultCategory(preferredMode = null) {
+      if (preferredMode === 'recipe' && categories.includes('요리/레시피')) return '요리/레시피';
+      if (preferredMode === 'dual' && categories.includes('부업/창업')) return '부업/창업';
+      return categories[0] || '기타';
+    }
+
+    function formatCategoryLabel(cat) {
+      return (cat === '요리/레시피' || cat === '요리/자영업') ? `👨‍🍳 ${cat}` : cat;
+    }
+
+    function renderCategoryTabs() {
+      if (currentCategory !== '전체' && !categories.includes(currentCategory)) currentCategory = '전체';
+      const container = document.getElementById('categoryTabs');
+      let html = `<button onclick="setCategory('전체')" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm shrink-0 transition ${currentCategory === '전체' ? 'font-bold bg-amber-600 text-white' : 'font-semibold bg-blue-100/70 text-zinc-600 hover:bg-zinc-200'}">전체</button>`;
+      categories.forEach((cat, idx) => {
+        const active = currentCategory === cat;
+        const isRecipeCat = cat === '요리/레시피' || cat === '요리/자영업';
+        let cls = active ? 'font-bold bg-amber-600 text-white' : (isRecipeCat ? 'font-semibold bg-amber-100 text-amber-900 hover:bg-amber-200' : 'font-semibold bg-blue-100/70 text-zinc-600 hover:bg-zinc-200');
+        html += `<button onclick="setCategoryByIndex(${idx})" class="min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm shrink-0 transition ${cls}">${escapeHtml(formatCategoryLabel(cat))}</button>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function setCategoryByIndex(idx) {
+      if (idx >= 0 && idx < categories.length) setCategory(categories[idx]);
+    }
+
+    function populateCategorySelect(selectEl, desiredValue = '') {
+      if (!selectEl) return;
+      const list = categories.length ? categories : [...DEFAULT_CATEGORIES];
+      const target = list.includes(desiredValue) ? desiredValue : list[0];
+      selectEl.innerHTML = list.map(cat => `<option value="${escapeHtml(cat)}" ${cat === target ? 'selected' : ''}>${escapeHtml(formatCategoryLabel(cat))}</option>`).join('');
+    }
+
+    function populateAllCategorySelects() {
+      ['inputCategory', 'inputChannelCategory', 'batchCategorySelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) populateCategorySelect(el, el.value);
+      });
+    }
+
+    function openCategoryModal(returnSelectId = null) {
+      categoryReturnSelectId = returnSelectId;
+      document.getElementById('newCategoryInput').value = '';
+      renderCategoryManageList();
+      document.getElementById('categoryModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.add('hidden');
+      populateAllCategorySelects();
+      if (categoryReturnSelectId) {
+        const sel = document.getElementById(categoryReturnSelectId);
+        if (sel && categories.length && !categories.includes(sel.value)) sel.value = categories[0];
+      }
+      categoryReturnSelectId = null;
+      syncBodyScrollLock();
+    }
+
+    function renderCategoryManageList() {
+      document.getElementById('catModalCount').textContent = categories.length;
+      document.getElementById('categoryManageList').innerHTML = categories.map((cat, idx) => `
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-blue-50/60 border border-blue-200 rounded-xl p-2">
+          <div class="flex flex-row sm:flex-col shrink-0">
+            <button type="button" onclick="moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] font-bold text-zinc-600 hover:bg-zinc-200 rounded disabled:opacity-30">▲</button>
+            <button type="button" onclick="moveCategory(${idx}, 1)" ${idx === categories.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 text-[10px] font-bold text-zinc-600 hover:bg-zinc-200 rounded disabled:opacity-30">▼</button>
+          </div>
+          <input type="text" id="catRenameInput-${idx}" value="${escapeHtml(cat)}" onkeydown="if(event.key==='Enter'){event.preventDefault();renameCategory(${idx});}" class="flex-1 min-w-[140px] min-h-[38px] rounded-lg border border-zinc-300 focus:border-zinc-900 bg-white px-2.5 py-1 text-sm font-bold text-zinc-900 outline-none" />
+          <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+            <button type="button" onclick="renameCategory(${idx})" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold">저장</button>
+            <button type="button" onclick="deleteCategory(${idx})" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-extrabold">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function syncAfterCategoryChange() {
+      saveCategoriesToStorage();
+      renderCategoryTabs();
+      populateAllCategorySelects();
+      renderChannelHub();
+      renderNotes();
+      renderCategoryManageList();
+    }
+
+    function addNewCategory() {
+      const input = document.getElementById('newCategoryInput');
+      const name = input.value.trim();
+      if (!name) return showToast('추가할 카테고리 이름을 입력해주세요.');
+      if (name === '전체' || categories.includes(name)) return showToast('사용할 수 없거나 이미 존재하는 카테고리입니다.');
+      categories.push(name);
+      input.value = '';
+      syncAfterCategoryChange();
+      showToast(`'${name}' 카테고리가 추가되었습니다.`);
+    }
+
+    function renameCategory(idx) {
+      const input = document.getElementById(`catRenameInput-${idx}`);
+      if (!input) return;
+      const oldName = categories[idx];
+      const nextName = input.value.trim();
+      if (!nextName || nextName === '전체' || categories.includes(nextName)) {
+        input.value = oldName;
+        return showToast('유효한 카테고리 이름을 입력해주세요.');
+      }
+      categories[idx] = nextName;
+      notes.forEach(n => { if (n.category === oldName) n.category = nextName; });
+      channels.forEach(c => { if (c.category === oldName) c.category = nextName; });
+      if (currentCategory === oldName) currentCategory = nextName;
+      saveNotesToStorage();
+      saveChannelsToStorage();
+      syncAfterCategoryChange();
+      showToast(`'${oldName}' → '${nextName}'으로 변경되었습니다.`);
+    }
+
+    function moveCategory(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= categories.length) return;
+      [categories[idx], categories[target]] = [categories[target], categories[idx]];
+      syncAfterCategoryChange();
+    }
+
+    function deleteCategory(idx) {
+      if (categories.length <= 1) return showToast('최소 1개 이상의 카테고리가 필요합니다.');
+      const targetName = categories[idx];
+      categories = categories.filter((_, i) => i !== idx);
+      const fallback = categories.includes('기타') ? '기타' : categories[0];
+      notes.forEach(n => { if (n.category === targetName) n.category = fallback; });
+      channels.forEach(c => { if (c.category === targetName) c.category = fallback; });
+      if (currentCategory === targetName) currentCategory = '전체';
+      saveNotesToStorage();
+      saveChannelsToStorage();
+      syncAfterCategoryChange();
+      showToast(`'${targetName}' 삭제 완료 (${fallback}으로 이동)`);
+    }
+
+    function resetDefaultCategories() {
+      categories = [...DEFAULT_CATEGORIES];
+      const fallback = DEFAULT_CATEGORIES[DEFAULT_CATEGORIES.length - 1];
+      notes.forEach(n => { if (!categories.includes(n.category)) n.category = fallback; });
+      channels.forEach(c => { if (!categories.includes(c.category)) c.category = fallback; });
+      saveNotesToStorage();
+      saveChannelsToStorage();
+      syncAfterCategoryChange();
+      showToast('기본 카테고리로 복원되었습니다.');
+    }
+
+    function toggleChannelHub() {
+      isChannelHubOpen = !isChannelHubOpen;
+      document.getElementById('channelHubBody').classList.toggle('hidden', !isChannelHubOpen);
+      document.getElementById('toggleHubBtn').textContent = isChannelHubOpen ? '접기' : '펼치기';
+    }
+
+    function normalizeChannelMainUrl(rawUrl, fallbackName = '') {
+      const trimmed = (rawUrl || '').trim();
+      if (!trimmed) return fallbackName ? `https://www.youtube.com/results?search_query=${encodeURIComponent(fallbackName)}` : 'https://www.youtube.com';
+      if (trimmed.startsWith('@')) return `https://www.youtube.com/${trimmed}/videos`;
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return `https://www.youtube.com/results?search_query=${encodeURIComponent(trimmed)}`;
+    }
+
+    function getChannelNameById(channelId) {
+      return channels.find(c => c.id === channelId)?.name || '';
+    }
+
+    function setChannelFilter(channelId) {
+      currentChannelFilter = channelId;
+      renderChannelHub();
+      renderNotes();
+    }
+
+    function renderChannelHub() {
+      document.getElementById('channelCountBadge').textContent = `${channels.length}개`;
+      let chipsHtml = `<button onclick="setChannelFilter('ALL')" class="min-h-[34px] px-3 py-1 rounded-xl text-xs font-extrabold shrink-0 transition ${currentChannelFilter === 'ALL' ? 'bg-amber-600 text-white' : 'bg-blue-100/70 text-zinc-600 hover:bg-zinc-200'}">전체 채널 (${notes.length})</button>`;
+      channels.forEach(ch => {
+        const count = notes.filter(n => n.channelId === ch.id).length;
+        chipsHtml += `<button onclick="setChannelFilter('${ch.id}')" class="min-h-[34px] px-3 py-1 rounded-xl text-xs font-extrabold shrink-0 transition ${currentChannelFilter === ch.id ? 'bg-amber-600 text-white' : 'bg-blue-100/70 text-zinc-700 hover:bg-zinc-200'}">📡 ${escapeHtml(ch.name)} (${count})</button>`;
+      });
+      document.getElementById('channelFilterChips').innerHTML = chipsHtml;
+
+      document.getElementById('channelsList').innerHTML = channels.map(ch => {
+        const count = notes.filter(n => n.channelId === ch.id).length;
+        const safeMainUrl = normalizeChannelMainUrl(ch.url, ch.name);
+        return `
+          <div class="rounded-xl border border-blue-200 bg-blue-50/60/70 p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  <span class="text-sm font-extrabold text-zinc-900 truncate">📡 ${escapeHtml(ch.name)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${getCategoryBadgeStyle(ch.category)}">${escapeHtml(ch.category)}</span>
+                  <span class="text-[11px] font-bold text-zinc-500">문서 ${count}건</span>
+                </div>
+                <p class="text-xs text-zinc-600 line-clamp-2 leading-relaxed">${escapeHtml(ch.memo || '채널 메모가 없습니다.')}</p>
+              </div>
+              <button onclick="openChannelModal('${ch.id}')" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-white border border-blue-200 hover:bg-blue-100/70 text-[11px] font-bold text-zinc-600 shrink-0">편집</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <a href="${escapeHtml(safeMainUrl)}" target="_blank" rel="noopener noreferrer" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-white border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-xs font-extrabold flex items-center justify-center gap-1 whitespace-nowrap transition">채널 메인 열기 ↗</a>
+              <button onclick="openBatchModal('${ch.id}')" class="min-h-[40px] px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition">+ 이 채널 URL 일괄 담기</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openChannelModal(channelId = null) {
+      const deleteBtn = document.getElementById('deleteChannelBtn');
+      const catSelect = document.getElementById('inputChannelCategory');
+      if (channelId) {
+        const ch = channels.find(c => c.id === channelId);
+        if (!ch) return;
+        document.getElementById('channelModalTitle').textContent = '📡 구독 채널 정보 수정';
+        document.getElementById('editChannelId').value = ch.id;
+        document.getElementById('inputChannelName').value = ch.name;
+        document.getElementById('inputChannelUrl').value = ch.url || '';
+        populateCategorySelect(catSelect, ch.category);
+        document.getElementById('inputChannelMemo').value = ch.memo || '';
+        deleteBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('channelModalTitle').textContent = '📡 새 구독 채널 추가';
+        document.getElementById('editChannelId').value = '';
+        document.getElementById('inputChannelName').value = '';
+        document.getElementById('inputChannelUrl').value = '';
+        populateCategorySelect(catSelect, getDefaultCategory('recipe'));
+        document.getElementById('inputChannelMemo').value = '';
+        deleteBtn.classList.add('hidden');
+      }
+      document.getElementById('channelModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeChannelModal() {
+      document.getElementById('channelModal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function saveChannel() {
+      const editId = document.getElementById('editChannelId').value;
+      const name = document.getElementById('inputChannelName').value.trim();
+      if (!name) return showToast('채널 이름을 입력해주세요.');
+      const normalizedUrl = normalizeChannelMainUrl(document.getElementById('inputChannelUrl').value.trim(), name);
+      const category = document.getElementById('inputChannelCategory').value;
+      const memo = document.getElementById('inputChannelMemo').value.trim();
+      if (editId) {
+        const idx = channels.findIndex(c => c.id === editId);
+        if (idx !== -1) channels[idx] = { ...channels[idx], name, url: normalizedUrl, category, memo };
+      } else {
+        channels.unshift({ id: 'ch-' + Date.now(), name, url: normalizedUrl, category, memo });
+      }
+      saveChannelsToStorage();
+      renderChannelHub();
+      renderNotes();
+      closeChannelModal();
+      showToast('구독 채널이 저장되었습니다.');
+    }
+
+    function deleteEditingChannel() {
+      const editId = document.getElementById('editChannelId').value;
+      if (!editId) return;
+      channels = channels.filter(c => c.id !== editId);
+      if (currentChannelFilter === editId) currentChannelFilter = 'ALL';
+      saveChannelsToStorage();
+      renderChannelHub();
+      renderNotes();
+      closeChannelModal();
+      showToast('구독 채널이 제거되었습니다.');
+    }
+
+    function setCategory(cat) { currentCategory = cat; renderCategoryTabs(); renderNotes(); }
+    function clearSearch() { document.getElementById('searchInput').value = ''; renderNotes(); }
+
+    function getCategoryBadgeStyle(cat) {
+      switch (cat) {
+        case '요리/레시피':
+        case '요리/자영업': return 'bg-amber-50 text-amber-800 border-amber-300';
+        case '부업/창업': return 'bg-red-50 text-red-700 border-red-200';
+        case '재테크/투자': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'AI/자동화': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        default: return 'bg-blue-100/70 text-zinc-700 border-blue-200';
+      }
+    }
+
+    function inferNoteMode(note) {
+      if (note.mode) return note.mode;
+      return (note.category === '요리/레시피' || note.category === '요리/자영업') ? 'recipe' : 'dual';
+    }
+
+    function renderNotes() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !query);
+      const activeChBadge = document.getElementById('activeChannelFilterLabel');
+      if (currentChannelFilter !== 'ALL') {
+        activeChBadge.textContent = `📡 ${getChannelNameById(currentChannelFilter) || '선택 채널'}`;
+        activeChBadge.classList.remove('hidden');
+      } else activeChBadge.classList.add('hidden');
+
+      const filtered = notes.filter(note => {
+        if (currentChannelFilter !== 'ALL' && note.channelId !== currentChannelFilter) return false;
+        if (currentCategory !== '전체') {
+          if (currentCategory === '요리/레시피') {
+            if (note.category !== '요리/레시피' && note.category !== '요리/자영업') return false;
+          } else if (note.category !== currentCategory) return false;
+        }
+        if (!query) return true;
+        return `${note.title} ${getChannelNameById(note.channelId)} ${note.summary} ${note.devilOneLiner} ${note.realOneLiner} ${note.devilReport} ${note.realReport} ${note.url} ${note.category}`.toLowerCase().includes(query);
+      });
+
+      document.getElementById('noteCountLabel').textContent = `총 ${filtered.length}개의 문서`;
+      const listEl = document.getElementById('notesList');
+      const emptyEl = document.getElementById('emptyState');
+      if (!filtered.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map(note => {
+        const isRecipe = inferNoteMode(note) === 'recipe';
+        const thumbUrl = note.videoId ? `https://img.youtube.com/vi/${note.videoId}/mqdefault.jpg` : '';
+        const chName = getChannelNameById(note.channelId);
+        return `
+          <article onclick="openDetailModal('${note.id}')" class="bg-white rounded-2xl border border-blue-200/90 hover:border-zinc-400 p-4 shadow-xs active:scale-[0.995] transition cursor-pointer relative overflow-hidden">
+            <div class="absolute left-0 top-0 h-1/2 w-1.5 ${isRecipe ? 'bg-amber-500' : 'bg-red-700'}"></div>
+            <div class="absolute left-0 bottom-0 h-1/2 w-1.5 bg-emerald-600"></div>
+            <div class="pl-1.5 space-y-2">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${isRecipe ? 'bg-amber-600 text-white' : 'bg-rose-500 text-white'}">${isRecipe ? '👨‍🍳 레시피' : '😈+💎 판독'}</span>
+                    ${chName ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-600 text-white">📡 ${escapeHtml(chName)}</span>` : ''}
+                    <span class="px-2.5 py-0.5 rounded-md text-xs font-bold border ${getCategoryBadgeStyle(note.category)}">${escapeHtml(note.category)}</span>
+                    <span class="text-xs text-zinc-400 font-medium">${escapeHtml(note.createdAt)}</span>
+                  </div>
+                  <h3 class="text-base sm:text-[17px] font-extrabold text-zinc-900 leading-snug line-clamp-2">${escapeHtml(note.title)}</h3>
+                </div>
+                ${thumbUrl ? `<div class="w-24 h-14 sm:w-28 sm:h-16 rounded-xl overflow-hidden border border-blue-200 bg-blue-100/70 shrink-0"><img src="${thumbUrl}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" /></div>` : ''}
+              </div>
+              <div class="space-y-1.5">
+                <p class="text-xs sm:text-sm font-semibold ${isRecipe ? 'text-amber-950 bg-amber-50/90' : 'text-red-800 bg-red-50/80'} rounded-xl px-3 py-1.5 line-clamp-2">${isRecipe ? '⚖️' : '😈'} ${escapeHtml(note.devilOneLiner || '')}</p>
+                <p class="text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-50/80 rounded-xl px-3 py-1.5 line-clamp-2">${isRecipe ? '🔥' : '💎'} ${escapeHtml(note.realOneLiner || '')}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-xs text-zinc-400 pt-0.5">
+                <span class="truncate max-w-[220px] sm:max-w-xs font-mono">${escapeHtml(note.url || '링크 미등록')}</span>
+                <span class="text-blue-600 font-extrabold shrink-0">상세 노트 열기 →</span>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openDetailModal(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      selectedNoteId = id;
+      const isRecipe = inferNoteMode(note) === 'recipe';
+      const modeBadge = document.getElementById('detailModeBadge');
+      modeBadge.textContent = isRecipe ? '👨‍🍳 레시피 정밀 추출' : '😈+💎 양면 판독';
+      modeBadge.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold text-white shrink-0 ${isRecipe ? 'bg-amber-600' : 'bg-red-700'}`;
+
+      const chBadge = document.getElementById('detailChannelBadge');
+      const chName = getChannelNameById(note.channelId);
+      chBadge.textContent = chName ? `📡 ${chName}` : '';
+      chBadge.classList.toggle('hidden', !chName);
+
+      document.getElementById('detailCatBadge').textContent = note.category;
+      document.getElementById('detailDate').textContent = note.createdAt;
+      document.getElementById('detailTitle').textContent = note.title;
+
+      const cardA = document.getElementById('detailCardA');
+      const cardALabel = document.getElementById('detailCardALabel');
+      if (isRecipe) {
+        cardA.className = 'bg-amber-50 border border-amber-300 rounded-2xl p-3.5';
+        cardALabel.className = 'text-xs font-extrabold text-amber-800 mb-1';
+        cardALabel.textContent = '⚖️ 양념장 황금비율 & 핵심 계량 요약';
+        document.getElementById('detailCardBLabel').textContent = '🔥 주방실장 핵심 공정 & 대량 조리 포인트';
+        document.getElementById('detailPartATitle').textContent = '파트 A. ⚖️ 정밀 재료 계량표 & 비율 공식';
+        document.getElementById('detailPartBTitle').textContent = '파트 B. 🔥 조리 공정 타임라인 & 주방실장 현장 팁';
+      } else {
+        cardA.className = 'bg-red-50 border border-red-200 rounded-2xl p-3.5';
+        cardALabel.className = 'text-xs font-extrabold text-red-700 mb-1';
+        cardALabel.textContent = '😈 악마적 판독 한 줄 요약 (함정·과장)';
+        document.getElementById('detailCardBLabel').textContent = '💎 현실화 가능 핵심 조각 (기회·본질)';
+        document.getElementById('detailPartATitle').textContent = '파트 A. 😈 악마적 시각: 과장과 함정 해부';
+        document.getElementById('detailPartBTitle').textContent = '파트 B. 💎 역발상 추출: 현실화될 수 있는 진짜 조각';
+      }
+
+      const thumbCard = document.getElementById('detailThumbCard');
+      const fallbackLink = document.getElementById('detailUrlLinkFallback');
+      if (note.videoId && note.url) {
+        thumbCard.href = note.url;
+        document.getElementById('detailThumbImg').src = `https://img.youtube.com/vi/${note.videoId}/hqdefault.jpg`;
+        document.getElementById('detailUrlText').textContent = note.url;
+        thumbCard.classList.remove('hidden');
+        fallbackLink.classList.add('hidden');
+      } else if (note.url) {
+        fallbackLink.href = note.url;
+        document.getElementById('detailUrlFallbackText').textContent = `🔗 원본 링크 열기: ${note.url}`;
+        fallbackLink.classList.remove('hidden');
+        thumbCard.classList.add('hidden');
+      } else {
+        thumbCard.classList.add('hidden');
+        fallbackLink.classList.add('hidden');
+      }
+
+      document.getElementById('detailDevilOneLiner').textContent = note.devilOneLiner || '-';
+      document.getElementById('detailRealOneLiner').textContent = note.realOneLiner || '-';
+      document.getElementById('detailSummary').textContent = note.summary || '(입력된 원문/메모가 없습니다)';
+      document.getElementById('detailDevilReport').textContent = note.devilReport || '';
+      document.getElementById('detailRealReport').textContent = note.realReport || '';
+
+      applyReadableFontSize();
+      document.getElementById('detailModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function formatNoteForFiiNote(note) {
+      const chName = getChannelNameById(note.channelId);
+      const isRecipe = inferNoteMode(note) === 'recipe';
+      return [
+        `[${isRecipe ? '주방실장 유튜브 레시피 정밀 추출' : '유튜브 양면 현실 판독'}] ${note.title}`,
+        `━━━━━━━━━━━━━━━━━━━━━━`,
+        `${chName ? `• 출처 채널: ${chName}\n` : ''}• 분류: ${note.category} | 정리일: ${note.createdAt}`,
+        `• 원본 링크: ${note.url || '없음'}`,
+        `• ${isRecipe ? '⚖️ 핵심 비율/계량' : '😈 악마적 핵심 요약'}: ${note.devilOneLiner || '-'}`,
+        `• ${isRecipe ? '🔥 핵심 조리 공정' : '💎 현실화 핵심 조각'}: ${note.realOneLiner || '-'}`,
+        ``,
+        `[1. 영상 자막 / 원문 메모]`,
+        `${note.summary || '(내용 없음)'}`,
+        ``,
+        `[파트 A]`,
+        `${note.devilReport || '(내용 없음)'}`,
+        ``,
+        `[파트 B]`,
+        `${note.realReport || '(내용 없음)'}`,
+        `━━━━━━━━━━━━━━━━━━━━━━`
+      ].join('\n');
+    }
+
+    function copyForFiiNote() {
+      const note = notes.find(n => n.id === selectedNoteId);
+      if (note && copyTextSafely(formatNoteForFiiNote(note))) showToast('✅ FiiNote용 서식이 복사되었습니다!');
+    }
+
+    function checkShareSupport() {
+      if (!navigator.share) document.getElementById('shareFiiNoteBtn').innerHTML = `<span>📄 단일 TXT 파일로 저장</span>`;
+    }
+
+    async function shareToFiiNote() {
+      const note = notes.find(n => n.id === selectedNoteId);
+      if (!note) return;
+      const formatted = formatNoteForFiiNote(note);
+      if (navigator.share) {
+        try { await navigator.share({ title: note.title, text: formatted }); }
+        catch (err) { if (err.name !== 'AbortError') copyForFiiNote(); }
+      } else {
+        copyTextSafely(formatted);
+        downloadTextFile(`${sanitizeFilename(note.title)}.txt`, formatted);
+        showToast('복사 및 TXT 저장이 완료되었습니다.');
+      }
+    }
+
+    function setEditorMode(mode) {
+      currentEditorMode = mode;
+      const isRecipe = mode === 'recipe';
+      document.getElementById('modeBtnRecipe').className = `touch-btn rounded-xl py-2 px-3 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 ${isRecipe ? 'bg-amber-600 text-white shadow-xs' : 'text-zinc-600 hover:bg-zinc-200'}`;
+      document.getElementById('modeBtnDual').className = `touch-btn rounded-xl py-2 px-3 text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 ${!isRecipe ? 'bg-rose-500 text-white shadow-xs' : 'text-zinc-600 hover:bg-zinc-200'}`;
+      document.getElementById('aiEnginePanel').className = `${isRecipe ? 'bg-amber-50 border border-amber-200 text-zinc-900' : 'bg-zinc-900 border border-zinc-700 text-white'} rounded-2xl p-4 space-y-3`;
+      document.getElementById('aiEngineTitle').className = isRecipe ? 'text-xs font-extrabold text-amber-800' : 'text-xs font-extrabold text-rose-300';
+      document.getElementById('aiEngineTitle').textContent = isRecipe ? '👨‍🍳 주방실장 유튜브 레시피 정밀 추출 엔진 v2' : '😈+💎 GEMINI AI 양면 현실 검증 엔진';
+      document.getElementById('aiEngineDesc').className = isRecipe ? 'text-xs text-amber-900/80 mt-0.5' : 'text-xs text-zinc-300 mt-0.5';
+      document.getElementById('aiEngineDesc').textContent = isRecipe
+        ? '계량(g/ml)·정수 비율(1:1:0.5)·조리 타임라인과 100인분 대량 조리/회전솥·오븐 전환 포인트를 추출합니다.'
+        : '영상의 과장·퍼널 함정(😈)과 실제 시장 수요·적용 모델(💎)을 동시에 해부합니다.';
+      document.getElementById('recipeScaleOptions').classList.toggle('hidden', !isRecipe);
+      const runBtn = document.getElementById('runAiBtn');
+      runBtn.className = `touch-btn w-full active:scale-95 transition text-sm font-extrabold px-3.5 py-3 rounded-xl shadow-md flex items-center justify-center gap-1.5 ${isRecipe ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950' : 'bg-red-600 hover:bg-red-500 text-white'}`;
+      document.getElementById('runAiBtnText').textContent = isRecipe ? '👨‍🍳 AI 레시피 정밀 추출 실행' : '😈+💎 AI 양면 현실 판독 실행';
+
+      document.getElementById('labelOneLinerA').textContent = isRecipe ? '4-1. ⚖️ 양념장 황금비율 & 핵심 계량 요약' : '4-1. 😈 악마적 판독 한 줄 요약 (함정·과장)';
+      document.getElementById('labelOneLinerB').textContent = isRecipe ? '4-2. 🔥 주방실장 핵심 공정 & 대량 조리 포인트' : '4-2. 💎 현실화 가능 핵심 조각 (기회·본질)';
+      document.getElementById('labelReportA').textContent = isRecipe ? '5-1. 파트 A. [⚖️ 정밀 재료 계량표 & 비율 공식] *' : '5-1. 파트 A. [😈 과장과 함정 해부] *';
+      document.getElementById('labelReportB').textContent = isRecipe ? '5-2. 파트 B. [🔥 조리 공정 타임라인 & 주방실장 현장 팁]' : '5-2. 파트 B. [💎 역발상 추출: 현실화될 수 있는 진짜 조각]';
+    }
+
+    function populateChannelSelect(selectEl, selectedId = '') {
+      selectEl.innerHTML = `<option value="">(채널 미지정 / 개별 영상)</option>` + channels.map(ch =>
+        `<option value="${ch.id}" ${ch.id === selectedId ? 'selected' : ''}>📡 ${escapeHtml(ch.name)} (${escapeHtml(ch.category)})</option>`
+      ).join('');
+    }
+
+    function openEditorModal(noteToEdit = null, preferredMode = 'recipe') {
+      document.getElementById('aiLoadingBar').classList.add('hidden');
+      document.getElementById('runAiBtn').disabled = false;
+      const channelSelect = document.getElementById('inputChannelId');
+      const catSelect = document.getElementById('inputCategory');
+      if (noteToEdit) {
+        const mode = inferNoteMode(noteToEdit);
+        setEditorMode(mode);
+        document.getElementById('editNoteId').value = noteToEdit.id;
+        populateChannelSelect(channelSelect, noteToEdit.channelId || '');
+        document.getElementById('inputUrl').value = noteToEdit.url || '';
+        document.getElementById('inputTitle').value = noteToEdit.title || '';
+        populateCategorySelect(catSelect, noteToEdit.category);
+        document.getElementById('inputSummary').value = noteToEdit.summary || '';
+        document.getElementById('inputDevilOneLiner').value = noteToEdit.devilOneLiner || '';
+        document.getElementById('inputRealOneLiner').value = noteToEdit.realOneLiner || '';
+        document.getElementById('inputDevilReport').value = noteToEdit.devilReport || '';
+        document.getElementById('inputRealReport').value = noteToEdit.realReport || '';
+      } else {
+        setEditorMode(preferredMode);
+        document.getElementById('editNoteId').value = '';
+        populateChannelSelect(channelSelect, currentChannelFilter !== 'ALL' ? currentChannelFilter : '');
+        document.getElementById('inputUrl').value = '';
+        document.getElementById('inputTitle').value = '';
+        populateCategorySelect(catSelect, currentCategory !== '전체' ? currentCategory : getDefaultCategory(preferredMode));
+        ['inputSummary', 'inputDevilOneLiner', 'inputRealOneLiner', 'inputDevilReport', 'inputRealReport'].forEach(id => { document.getElementById(id).value = ''; });
+      }
+      handleUrlChange();
+      document.getElementById('editorModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editorModal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function editCurrentNote() {
+      const note = notes.find(n => n.id === selectedNoteId);
+      if (!note) return;
+      closeDetailModal();
+      openEditorModal(note);
+    }
+
+    async function fetchYouTubeOEmbed(url) {
+      if (!url) return null;
+      try {
+        const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let _lastFetchedVideoId = '';
+    async function handleUrlChange() {
+      const url = document.getElementById('inputUrl').value.trim();
+      const videoId = extractYouTubeId(url);
+      const box = document.getElementById('previewThumbBox');
+      if (videoId) {
+        document.getElementById('previewThumbImg').src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        document.getElementById('previewVideoIdBadge').textContent = `ID: ${videoId}`;
+        box.classList.remove('hidden');
+        if (videoId !== _lastFetchedVideoId) {
+          _lastFetchedVideoId = videoId;
+          const meta = await fetchYouTubeOEmbed(`https://www.youtube.com/watch?v=${videoId}`);
+          if (meta?.title) {
+            const titleEl = document.getElementById('inputTitle');
+            if (!titleEl.value.trim()) titleEl.value = meta.title;
+            const sumEl = document.getElementById('inputSummary');
+            if (!sumEl.value.trim() && meta.author_name) {
+              sumEl.value = `[채널: ${meta.author_name}] ${meta.title}`;
+            }
+          }
+        }
+      } else {
+        _lastFetchedVideoId = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    async function pasteFromClipboardToReport() {
+      try {
+        const text = await navigator.clipboard?.readText?.();
+        if (!text?.trim()) return showToast('클립보드에 복사된 텍스트가 없습니다.');
+        const match = text.match(/(\[?파트\s*B\.?|💎\s*역발상|🔥\s*조리\s*공정)/i);
+        if (match && match.index > 30) {
+          document.getElementById('inputDevilReport').value = text.slice(0, match.index).trim();
+          document.getElementById('inputRealReport').value = text.slice(match.index).trim();
+        } else {
+          const boxA = document.getElementById('inputDevilReport');
+          (boxA.value.trim() ? document.getElementById('inputRealReport') : boxA).value = text.trim();
+        }
+        showToast('📋 클립보드 내용을 붙여넣었습니다.');
+      } catch (e) {
+        showToast('입력칸을 길게 눌러 직접 붙여넣어 주세요.');
+      }
+    }
+
+    let lastAiError = '';
+    async function requestAnalysisFromGemini({ mode, title, url, category, summary, channelName = '', targetServings = '원본 기준 + 100인분 환산 병기' }) {
+      lastAiError = '';
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        lastAiError = 'API 키 미설정';
+        showToast('🔑 먼저 상단의 [API키 미설정] 버튼에서 Gemini API 키를 저장하세요.');
+        return null;
+      }
+
+      let resolvedTitle = (title || '').trim();
+      let resolvedChannel = (channelName || '').trim();
+      const videoId = extractYouTubeId(url);
+      if (videoId && (!resolvedTitle || !resolvedChannel)) {
+        const meta = await fetchYouTubeOEmbed(`https://www.youtube.com/watch?v=${videoId}`);
+        if (meta?.title && !resolvedTitle) resolvedTitle = meta.title;
+        if (meta?.author_name && !resolvedChannel) resolvedChannel = meta.author_name;
+      }
+
+      const isRecipe = mode === 'recipe';
+      const strictRule = '중요 규칙: 반드시 아래에 제공된 [제목], [채널], [메모/자막] 내용만을 근거로 분석하세요. 입력에 없는 다른 영상이나 예전 사례(제육볶음, 릴스 부업 등)를 절대 지어내거나 섞지 마세요. 자막/계량 원문이 부족하면 없는 수치를 꾸며내지 말고 제목·주제 범위 안에서만 정확히 정리하고 부족한 원문 항목은 [자막/설명란 추가 입력 필요]로 표시하세요.';
+      const systemPrompt = isRecipe
+        ? `당신은 30년 경력의 단체급식 주방실장이자 레시피 엔지니어입니다. ${strictRule} 한국어 JSON으로 정밀 계량표, 정수 비율, 조리 타임라인, 100인분 대량 조리 팁을 추출하세요.`
+        : `당신은 유튜브 콘텐츠의 과장·퍼널 함정과 현실적 시장 수요를 동시에 분석하는 양면 현실 판독 전문가입니다. ${strictRule} 한국어 JSON으로 응답하세요.`;
+
+      const userQuery = isRecipe
+        ? `${resolvedChannel ? `[채널]: ${resolvedChannel}\n` : ''}[메뉴/영상 제목]: ${resolvedTitle || '(제목 없음)'}\n[URL]: ${url}\n[기준]: ${targetServings}\n[자막/계량 메모]: ${summary || '(별도 자막 미입력 - 제공된 제목/채널 정보만 분석할 것)'}`
+        : `${resolvedChannel ? `[채널]: ${resolvedChannel}\n` : ''}[카테고리]: ${category}\n[영상 제목]: ${resolvedTitle || '(제목 없음)'}\n[URL]: ${url}\n[자막/메모]: ${summary || '(별도 자막 미입력 - 제공된 제목/채널 정보만 분석할 것)'}`;
+
+      const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              devilOneLiner: { type: 'STRING' },
+              realOneLiner: { type: 'STRING' },
+              devilReport: { type: 'STRING' },
+              realReport: { type: 'STRING' }
+            },
+            required: ['devilOneLiner', 'realOneLiner', 'devilReport', 'realReport']
+          }
+        }
+      };
+
+      for (const model of models) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        for (let attempt = 0, delay = 900; attempt < 2; attempt++, delay *= 2) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 15000);
+            let res;
+            try {
+              res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+                signal: controller.signal
+              });
+            } finally {
+              clearTimeout(timer);
+            }
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              const msg = json?.error?.message || `HTTP ${res.status}`;
+              lastAiError = `${model} (${res.status}): ${msg}`;
+              if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) break;
+              await new Promise(r => setTimeout(r, delay));
+              continue;
+            }
+            const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = raw.replace(/^```json\s*|```$/gim, '').trim();
+            if (cleaned) return JSON.parse(cleaned);
+            lastAiError = `${model}: 빈 응답`;
+          } catch (err) {
+            lastAiError = `${model} 네트워크/보안차단: ${err?.message || 'Failed to fetch'}`;
+            await new Promise(r => setTimeout(r, delay));
+          }
+        }
+      }
+      return null;
+    }
+
+    async function runAiExtraction() {
+      const url = document.getElementById('inputUrl').value.trim();
+      let title = document.getElementById('inputTitle').value.trim();
+      const summary = document.getElementById('inputSummary').value.trim();
+      if (!title && !summary && !url) return showToast('제목이나 자막/링크를 먼저 입력해주세요.');
+
+      const runBtn = document.getElementById('runAiBtn');
+      const errBox = document.getElementById('aiErrorBox');
+      errBox.classList.add('hidden');
+      errBox.textContent = '';
+      runBtn.disabled = true;
+      document.getElementById('aiLoadingBar').classList.remove('hidden');
+
+      const vid = extractYouTubeId(url);
+      if (vid && !title) {
+        const meta = await fetchYouTubeOEmbed(`https://www.youtube.com/watch?v=${vid}`);
+        if (meta?.title) {
+          title = meta.title;
+          document.getElementById('inputTitle').value = title;
+        }
+      }
+
+      document.getElementById('inputDevilOneLiner').value = '';
+      document.getElementById('inputRealOneLiner').value = '';
+      document.getElementById('inputDevilReport').value = '';
+      document.getElementById('inputRealReport').value = '';
+
+      const parsed = await requestAnalysisFromGemini({
+        mode: currentEditorMode,
+        title,
+        url,
+        category: document.getElementById('inputCategory').value,
+        summary,
+        channelName: getChannelNameById(document.getElementById('inputChannelId').value),
+        targetServings: document.getElementById('recipeTargetServings').value
+      });
+
+      if (parsed) {
+        document.getElementById('inputDevilOneLiner').value = parsed.devilOneLiner || '';
+        document.getElementById('inputRealOneLiner').value = parsed.realOneLiner || '';
+        document.getElementById('inputDevilReport').value = parsed.devilReport || '';
+        document.getElementById('inputRealReport').value = parsed.realReport || '';
+        showToast('✅ AI 정밀 추출이 완료되었습니다!');
+      } else if (getGeminiApiKey()) {
+        const msg = `⚠️ AI 호출 실패: ${lastAiError || 'API 키/네트워크 확인 필요'}`;
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+        showToast(msg);
+      }
+
+      runBtn.disabled = false;
+      document.getElementById('aiLoadingBar').classList.add('hidden');
+    }
+
+    function getDraftNoteFromForm() {
+      const url = document.getElementById('inputUrl').value.trim();
+      return {
+        mode: currentEditorMode,
+        channelId: document.getElementById('inputChannelId').value,
+        title: document.getElementById('inputTitle').value.trim() || '제목 없는 문서',
+        url,
+        videoId: extractYouTubeId(url),
+        category: document.getElementById('inputCategory').value,
+        createdAt: getTodayString(),
+        summary: document.getElementById('inputSummary').value.trim(),
+        devilOneLiner: document.getElementById('inputDevilOneLiner').value.trim(),
+        realOneLiner: document.getElementById('inputRealOneLiner').value.trim(),
+        devilReport: document.getElementById('inputDevilReport').value.trim(),
+        realReport: document.getElementById('inputRealReport').value.trim()
+      };
+    }
+
+    function copyEditorDraftForFiiNote() {
+      if (copyTextSafely(formatNoteForFiiNote(getDraftNoteFromForm()))) showToast('✅ 서식이 복사되었습니다.');
+    }
+
+    function saveNote() {
+      const editId = document.getElementById('editNoteId').value;
+      const draft = getDraftNoteFromForm();
+      if (!document.getElementById('inputTitle').value.trim()) return showToast('문서 제목을 입력해주세요.');
+      if (!draft.devilReport && !draft.realReport) return showToast('본문 내용을 입력하거나 AI 추출을 실행해주세요.');
+      draft.devilOneLiner = draft.devilOneLiner || draft.devilReport.split('\n')[0].slice(0, 55);
+      draft.realOneLiner = draft.realOneLiner || draft.realReport.split('\n')[0].slice(0, 55);
+
+      if (editId) {
+        const idx = notes.findIndex(n => n.id === editId);
+        if (idx !== -1) notes[idx] = { ...notes[idx], ...draft };
+        saveNotesToStorage(); renderChannelHub(); renderNotes(); closeEditorModal(); openDetailModal(editId);
+      } else {
+        notes.unshift({ id: 'note-' + Date.now(), ...draft });
+        saveNotesToStorage(); renderChannelHub(); renderNotes(); closeEditorModal();
+      }
+      showToast('저장되었습니다.');
+    }
+
+    function openBatchModal(preselectedChannelId = '') {
+      const chId = preselectedChannelId || (currentChannelFilter !== 'ALL' ? currentChannelFilter : (channels[0]?.id || ''));
+      populateChannelSelect(document.getElementById('batchChannelSelect'), chId);
+      const ch = channels.find(c => c.id === chId);
+      populateCategorySelect(document.getElementById('batchCategorySelect'), ch?.category || getDefaultCategory('recipe'));
+      document.getElementById('batchRawInput').value = '';
+      batchExtractedItems = [];
+      document.getElementById('batchProgressBox').classList.add('hidden');
+      renderBatchChecklist();
+      document.getElementById('batchModal').classList.remove('hidden');
+      syncBodyScrollLock();
+    }
+
+    function closeBatchModal() {
+      document.getElementById('batchModal').classList.add('hidden');
+      syncBodyScrollLock();
+    }
+
+    function onBatchChannelChange() {
+      const ch = channels.find(c => c.id === document.getElementById('batchChannelSelect').value);
+      if (ch?.category) {
+        populateCategorySelect(document.getElementById('batchCategorySelect'), ch.category);
+        document.getElementById('batchEngineMode').value = (ch.category === '요리/레시피' || ch.category === '요리/자영업') ? 'recipe' : 'dual';
+      }
+    }
+
+    function openSelectedBatchChannelMain() {
+      const ch = channels.find(c => c.id === document.getElementById('batchChannelSelect').value);
+      window.open(ch ? normalizeChannelMainUrl(ch.url, ch.name) : 'https://www.youtube.com', '_blank', 'noopener,noreferrer');
+    }
+
+    async function pasteAndExtractBatchUrls() {
+      try {
+        const text = await navigator.clipboard?.readText?.();
+        if (!text?.trim()) return showToast('클립보드에 복사된 내용이 없습니다.');
+        const ta = document.getElementById('batchRawInput');
+        ta.value = ta.value.trim() ? `${ta.value.trim()}\n${text.trim()}` : text.trim();
+        parseBatchUrlsFromInput();
+        showToast(`📋 ${batchExtractedItems.length}개 영상을 추출했습니다.`);
+      } catch (e) { showToast('입력칸을 길게 눌러 직접 붙여넣어 주세요.'); }
+    }
+
+    function parseBatchUrlsFromInput() {
+      const raw = document.getElementById('batchRawInput').value;
+      if (!raw.trim()) { batchExtractedItems = []; return renderBatchChecklist(); }
+      const regex = new RegExp(YT_ID_REGEX_SOURCE, 'g');
+      const seen = new Set();
+      const prevMap = new Map(batchExtractedItems.map(i => [i.videoId, i]));
+      const chName = getChannelNameById(document.getElementById('batchChannelSelect').value);
+      const next = [];
+      let m, idx = 1;
+      while ((m = regex.exec(raw)) !== null) {
+        const videoId = m[1];
+        if (!seen.has(videoId)) {
+          seen.add(videoId);
+          const prev = prevMap.get(videoId);
+          next.push({ videoId, url: `https://youtu.be/${videoId}`, title: prev?.title || `${chName ? `[${chName}] ` : ''}유튜브 영상 #${idx++} (${videoId})`, checked: prev?.checked ?? true, metaLoaded: prev?.metaLoaded || false });
+        }
+      }
+      batchExtractedItems = next;
+      renderBatchChecklist();
+      next.forEach(async item => {
+        if (item.metaLoaded) return;
+        item.metaLoaded = true;
+        const meta = await fetchYouTubeOEmbed(`https://www.youtube.com/watch?v=${item.videoId}`);
+        if (meta?.title) {
+          item.title = meta.title;
+          renderBatchChecklist();
+        }
+      });
+    }
+
+    function updateBatchItemTitle(videoId, v) { const item = batchExtractedItems.find(i => i.videoId === videoId); if (item) item.title = v; }
+    function toggleBatchItemCheck(videoId, c) { const item = batchExtractedItems.find(i => i.videoId === videoId); if (item) item.checked = c; updateBatchActionCounts(); }
+    function toggleAllBatchItems(c) { batchExtractedItems.forEach(i => { i.checked = c; }); renderBatchChecklist(); }
+    function updateBatchActionCounts() {
+      const n = batchExtractedItems.filter(i => i.checked).length;
+      document.getElementById('batchExtractedCount').textContent = `3. 추출된 영상 선택 (${n} / ${batchExtractedItems.length}개)`;
+      document.getElementById('batchSubmitBtn').textContent = `선택한 ${n}개 영상 한 번에 문서 생성`;
+    }
+
+    function renderBatchChecklist() {
+      updateBatchActionCounts();
+      const c = document.getElementById('batchChecklistContainer');
+      if (!batchExtractedItems.length) {
+        c.innerHTML = `<div class="bg-blue-50/60 border border-dashed border-zinc-300 rounded-2xl p-6 text-center text-xs text-zinc-500">위 입력칸에 유튜브 링크들을 붙여넣으세요.</div>`;
+        return;
+      }
+      c.innerHTML = batchExtractedItems.map(item => `
+        <div class="flex items-start gap-2.5 bg-white border ${item.checked ? 'border-zinc-900' : 'border-blue-200 opacity-60'} rounded-2xl p-2.5">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleBatchItemCheck('${item.videoId}', this.checked)" class="mt-2 w-5 h-5 accent-amber-600 shrink-0" />
+          <div class="w-24 h-14 rounded-xl overflow-hidden bg-blue-100/70 border border-blue-200 shrink-0"><img src="https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg" alt="" class="w-full h-full object-cover" /></div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <input type="text" value="${escapeHtml(item.title)}" oninput="updateBatchItemTitle('${item.videoId}', this.value)" class="w-full text-xs sm:text-sm font-bold text-zinc-900 bg-blue-50/60 border border-blue-200 rounded-lg px-2.5 py-1.5 outline-none" />
+            <div class="text-[11px] font-mono text-zinc-400 truncate">${item.url}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    function buildOfflineFallbackTemplate(mode, title, channelName, category) {
+      return mode === 'recipe'
+        ? { devilOneLiner: `'${title}' 계량·비율 정리 템플릿`, realOneLiner: '전처리 → 초벌 → 강불 조리 타임라인', devilReport: '[주재료/양념 계량표] 자막 붙여넣기 후 AI 추출을 실행하세요.', realReport: '1) 전처리 2) 불 조절 3) 대량 조리 팁' }
+        : { devilOneLiner: `'${title}' 과장·퍼널 구조 점검`, realOneLiner: `${channelName || category} 핵심 수요 추출`, devilReport: '1) 욕망 설계 2) 과장 3) 퍼널', realReport: '1) 시장 수요 2) 적용 모델' };
+    }
+
+    async function submitBatchVideos() {
+      const selected = batchExtractedItems.filter(i => i.checked);
+      if (!selected.length) return showToast('등록할 영상을 1개 이상 선택해주세요.');
+      const channelId = document.getElementById('batchChannelSelect').value;
+      const channelName = getChannelNameById(channelId);
+      const category = document.getElementById('batchCategorySelect').value;
+      const batchMode = document.getElementById('batchEngineMode').value;
+      const runAi = document.getElementById('batchRunAiCheckbox').checked && Boolean(getGeminiApiKey());
+
+      const btn = document.getElementById('batchSubmitBtn');
+      btn.disabled = true;
+      document.getElementById('batchProgressBox').classList.remove('hidden');
+      const created = [];
+
+      for (let i = 0; i < selected.length; i++) {
+        const item = selected[i];
+        const title = item.title.trim() || `유튜브 영상 (${item.videoId})`;
+        const pct = Math.round((i / selected.length) * 100);
+        document.getElementById('batchProgressText').textContent = `(${i + 1}/${selected.length}) ${title.slice(0, 18)}...`;
+        document.getElementById('batchProgressPercent').textContent = `${pct}%`;
+        document.getElementById('batchProgressBar').style.width = `${pct}%`;
+
+        let analysis = runAi ? await requestAnalysisFromGemini({ mode: batchMode, title, url: item.url, category, summary: title, channelName }) : null;
+        if (!analysis) analysis = buildOfflineFallbackTemplate(batchMode, title, channelName, category);
+
+        created.push({
+          id: 'note-' + Date.now() + '-' + i,
+          mode: batchMode,
+          channelId,
+          title,
+          url: item.url,
+          videoId: item.videoId,
+          category,
+          createdAt: getTodayString(),
+          summary: '일괄 수집기로 등록된 영상입니다.',
+          ...analysis
+        });
+      }
+
+      document.getElementById('batchProgressPercent').textContent = '100%';
+      document.getElementById('batchProgressBar').style.width = '100%';
+      notes = [...created.reverse(), ...notes];
+      saveNotesToStorage();
+      if (channelId) currentChannelFilter = channelId;
+      renderChannelHub(); renderNotes(); closeBatchModal();
+      showToast(`🎉 ${created.length}개 문서가 생성되었습니다.`);
+    }
+
+    function loadSearchState() {
+      try { searchHistory = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || '[]'); } catch (e) { searchHistory = []; }
+      try { pins = JSON.parse(localStorage.getItem(PINS_STORAGE_KEY) || '[]'); } catch (e) { pins = []; }
+    }
+    function saveSearchHistory() { try { localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(searchHistory.slice(0, 8))); } catch (e) {} }
+    function savePins() { try { localStorage.setItem(PINS_STORAGE_KEY, JSON.stringify(pins)); } catch (e) {} }
+    function toggleSearchHub() {
+      const hidden = document.getElementById('searchHubBody').classList.toggle('hidden');
+      document.getElementById('toggleSearchBtn').textContent = hidden ? '펼치기' : '접기';
+    }
+    function runWebSearch(platform) {
+      const q = document.getElementById('webSearchQ').value.trim();
+      if (!q) return showToast('검색어를 입력해주세요.');
+      searchHistory = [q, ...searchHistory.filter(x => x !== q)].slice(0, 8);
+      saveSearchHistory(); renderSearchHub();
+      const sp = document.getElementById('ytSortSelect').value;
+      const url = platform === 'youtube'
+        ? `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}${sp ? '&sp=' + encodeURIComponent(sp) : ''}`
+        : `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}&rs=typed`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    function addSearchSuffix(word) {
+      const input = document.getElementById('webSearchQ');
+      const words = input.value.trim() ? input.value.trim().split(/\s+/) : [];
+      input.value = words.includes(word) ? words.filter(w => w !== word).join(' ') : [...words, word].join(' ');
+    }
+    function useHistoryQuery(i) { document.getElementById('webSearchQ').value = searchHistory[i] || ''; }
+    function clearSearchHistory() { searchHistory = []; saveSearchHistory(); renderSearchHub(); }
+    function renderSearchHub() {
+      const chipBox = document.getElementById('searchSuffixChips');
+      if (!chipBox.dataset.ready) {
+        chipBox.innerHTML = SEARCH_SUFFIXES.map(w => `<button type="button" onclick="addSearchSuffix('${w}')" class="shrink-0 min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-900">+ ${w}</button>`).join('');
+        chipBox.dataset.ready = '1';
+      }
+      document.getElementById('searchHistoryWrap').classList.toggle('hidden', !searchHistory.length);
+      document.getElementById('searchHistoryChips').innerHTML = searchHistory.map((q, i) => `<button type="button" onclick="useHistoryQuery(${i})" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-blue-100/70 text-xs font-semibold text-zinc-700">🕘 ${escapeHtml(q)}</button>`).join('');
+      document.getElementById('pinCountBadge').textContent = pins.length;
+      document.getElementById('pinsList').innerHTML = pins.length
+        ? pins.map(pin => `<div class="flex items-center gap-2 bg-rose-50/60 border border-rose-100 rounded-xl px-3 py-2"><a href="${escapeHtml(pin.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0"><div class="text-sm font-bold text-zinc-900 truncate">📌 ${escapeHtml(pin.title || '핀')}</div><div class="text-[11px] text-zinc-500 truncate">${escapeHtml(pin.url)}</div></a><button onclick="deletePin('${pin.id}')" class="touch-btn px-2 text-xs text-red-500">🗑</button></div>`).join('')
+        : '<p class="text-[11px] text-zinc-400">저장된 핀이 없습니다.</p>';
+    }
+    function deletePin(id) { pins = pins.filter(p => p.id !== id); savePins(); renderSearchHub(); }
+    async function pasteClipboardToLinkInput() {
+      try {
+        const text = await navigator.clipboard?.readText?.();
+        if (text?.trim()) { document.getElementById('pasteLinkInput').value = text.trim(); showToast('붙여넣기 완료'); }
+      } catch (e) { showToast('직접 붙여넣어 주세요.'); }
+    }
+    function importSearchLinks() {
+      const ta = document.getElementById('pasteLinkInput');
+      const raw = ta.value.trim();
+      if (!raw) return showToast('링크를 붙여넣어 주세요.');
+      const urls = raw.split(/\s+/).filter(t => /^(?:https?:\/\/|www\.|youtu|pinterest|pin\.it)/i.test(t)).map(t => /^https?:\/\//i.test(t) ? t : 'https://' + t);
+      const ytIds = [], pinUrls = [];
+      urls.forEach(u => {
+        const id = extractYouTubeId(u);
+        if (id && !ytIds.includes(id)) ytIds.push(id);
+        else if (/(?:pinterest\.[a-z.]+|pin\.it)\//i.test(u)) pinUrls.push(u);
+      });
+      pinUrls.forEach(u => { if (!pins.some(p => p.url === u)) pins.unshift({ id: 'pin-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), url: u, title: searchHistory[0] || '', createdAt: getTodayString() }); });
+      if (pinUrls.length) { savePins(); renderSearchHub(); }
+      if (ytIds.length === 1) {
+        openEditorModal(null, 'recipe');
+        document.getElementById('inputUrl').value = `https://youtu.be/${ytIds[0]}`;
+        handleUrlChange();
+      } else if (ytIds.length > 1) {
+        openBatchModal();
+        document.getElementById('batchRawInput').value = ytIds.map(id => `https://youtu.be/${id}`).join('\n');
+        parseBatchUrlsFromInput();
+      }
+      ta.value = '';
+      showToast('🔗 링크를 가져왔습니다.');
+    }
+
+    function requestDeleteCurrentNote() { if (selectedNoteId) { document.getElementById('deleteConfirmModal').classList.remove('hidden'); syncBodyScrollLock(); } }
+    function closeDeleteModal() { document.getElementById('deleteConfirmModal').classList.add('hidden'); syncBodyScrollLock(); }
+    function confirmDeleteNote() {
+      notes = notes.filter(n => n.id !== selectedNoteId);
+      saveNotesToStorage(); closeDeleteModal(); closeDetailModal(); renderChannelHub(); renderNotes();
+      showToast('삭제되었습니다.');
+    }
+
+    function sanitizeFilename(name) { return name.replace(/[\/:*?"<>|]/g, '_').slice(0, 40) || 'youtube_note'; }
+    function downloadTextFile(filename, content, mimeType = 'text/plain;charset=utf-8') {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      downloadTextFile(`youtube_chef_dual_v2_${getTodayString()}.json`, JSON.stringify({ version: 'v2-fixed', exportedAt: getTodayString(), categories, channels, notes, pins, searchHistory }, null, 2), 'application/json');
+      showToast('JSON 백업 완료');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed?.categories)) categories = [...new Set([...categories, ...parsed.categories.filter(c => c && c !== '전체')])];
+          if (Array.isArray(parsed?.channels)) {
+            const ids = new Set(channels.map(c => c.id));
+            parsed.channels.forEach(c => { if (c?.name && !ids.has(c.id)) channels.push(c); });
+          }
+          const importedNotes = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.notes) ? parsed.notes : []);
+          const noteIds = new Set(notes.map(n => n.id));
+          importedNotes.forEach(n => { if (n?.title && !noteIds.has(n.id)) notes.push(n); });
+          if (Array.isArray(parsed?.pins)) {
+            const pUrls = new Set(pins.map(p => p.url));
+            parsed.pins.forEach(p => { if (p?.url && !pUrls.has(p.url)) pins.push(p); });
+            savePins();
+          }
+          saveCategoriesToStorage(); saveChannelsToStorage(); saveNotesToStorage();
+          renderCategoryTabs(); populateAllCategorySelects(); renderChannelHub(); renderNotes(); renderSearchHub();
+          showToast('JSON 복원 완료');
+        } catch (err) { showToast('올바른 JSON 파일이 아닙니다.'); }
+        finally { event.target.value = ''; }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportAllTXT() {
+      if (!notes.length) return showToast('내보낼 문서가 없습니다.');
+      downloadTextFile(`youtube_chef_dual_v2_all_${getTodayString()}.txt`, notes.map(formatNoteForFiiNote).join('\n\n\n'));
+      showToast('전체 TXT 저장 완료');
+    }
+  </script>
+</body>
+</html>

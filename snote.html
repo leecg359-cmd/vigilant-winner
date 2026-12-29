@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#171a21" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>S노트 스타일 필기 앱 v6.3</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg-ui: #171a21;
+      --panel: #222631;
+      --panel-2: #2c3140;
+      --text: #f3f5f8;
+      --muted: #aab2c0;
+      --accent: #3b82f6;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #111318;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+    }
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      background: var(--bg-ui);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 10;
+      touch-action: manipulation;
+    }
+    .group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 4px;
+      background: var(--panel);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+    button, select, input[type="color"] {
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 11.5px;
+      padding: 0 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    input[type="color"] {
+      width: 28px;
+      padding: 1px;
+    }
+    input[type="range"] {
+      width: 56px;
+      height: 20px;
+      accent-color: var(--accent);
+    }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      padding: 0;
+    }
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      touch-action: none;
+      background: #1b1f27;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .page-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      background: var(--bg-ui);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .page-bar::-webkit-scrollbar { display: none; }
+    .page-chip {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+    }
+    .page-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    #jsonInput { display: none; }
+    #exitFullscreenBtn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(23, 26, 33, 0.88);
+      color: #f3f5f8;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+    }
+    #app.is-fullscreen .toolbar,
+    #app.is-fullscreen .page-bar {
+      display: none;
+    }
+    #app.is-fullscreen #exitFullscreenBtn {
+      display: inline-flex;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="toolbar">
+      <div class="group">
+        <button id="toolBallpen" class="active" type="button">볼펜</button>
+        <button id="toolSignpen" type="button">사인펜</button>
+        <button id="toolBrush" type="button">붓펜</button>
+        <button id="toolHighlighter" type="button">형광펜</button>
+        <button id="toolEraser" type="button">지우개</button>
+        <button id="toolPan" type="button">이동</button>
+      </div>
+
+      <div class="group">
+        <button class="swatch" data-color="#111827" style="background:#111827" type="button" title="검정"></button>
+        <button class="swatch" data-color="#dc2626" style="background:#dc2626" type="button" title="빨강"></button>
+        <button class="swatch" data-color="#2563eb" style="background:#2563eb" type="button" title="파랑"></button>
+        <button class="swatch" data-color="#16a34a" style="background:#16a34a" type="button" title="초록"></button>
+        <button class="swatch" data-color="#facc15" style="background:#facc15" type="button" title="노랑"></button>
+        <input id="colorPicker" type="color" value="#111827" title="색상 선택" />
+        <input id="sizeRange" type="range" min="1" max="28" value="4" title="굵기" />
+        <span id="sizeLabel" style="font-size:11px;min-width:24px;text-align:center;">4px</span>
+      </div>
+
+      <div class="group">
+        <select id="bgSelect" title="배경 선택">
+          <option value="lined">줄노트</option>
+          <option value="grid">모눈</option>
+          <option value="blank">무지</option>
+        </select>
+        <button id="touchWriteBtn" class="active" type="button" title="손터치 + S펜 모두 필기">손터치 ON</button>
+      </div>
+
+      <div class="group">
+        <button id="undoBtn" type="button">취소</button>
+        <button id="redoBtn" type="button">재실행</button>
+        <button id="fullscreenBtn" type="button">전체</button>
+        <button id="resetViewBtn" type="button">원점</button>
+        <button id="clearPageBtn" type="button">지우기</button>
+      </div>
+
+      <div class="group">
+        <button id="shareNoteBtn" type="button">공유</button>
+        <button id="exportJsonBtn" type="button">백업</button>
+        <button id="importJsonBtn" type="button">복원</button>
+        <button id="exportPngBtn" type="button">PNG</button>
+        <input id="jsonInput" type="file" accept=".json,application/json" />
+      </div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="noteCanvas"></canvas>
+      <button id="exitFullscreenBtn" type="button" title="원래 화면으로 복귀">⤢ 화면 복귀</button>
+    </div>
+
+    <div class="page-bar" id="pageBar">
+      <button id="addPageBtn" type="button">+ 새 페이지</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "snote_standalone_v2";
+    const ERASER_MIN_SIZE = 56;
+    const ERASER_MULTIPLIER = 11;
+
+    const canvas = document.getElementById("noteCanvas");
+    const ctx = canvas.getContext("2d");
+    const stageWrap = document.getElementById("stageWrap");
+    const pageBar = document.getElementById("pageBar");
+    const addPageBtn = document.getElementById("addPageBtn");
+    const bgSelect = document.getElementById("bgSelect");
+    const colorPicker = document.getElementById("colorPicker");
+    const sizeRange = document.getElementById("sizeRange");
+    const sizeLabel = document.getElementById("sizeLabel");
+    const touchWriteBtn = document.getElementById("touchWriteBtn");
+    const jsonInput = document.getElementById("jsonInput");
+    const appEl = document.getElementById("app");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const exitFullscreenBtn = document.getElementById("exitFullscreenBtn");
+
+    const toolButtons = {
+      ballpen: document.getElementById("toolBallpen"),
+      signpen: document.getElementById("toolSignpen"),
+      brush: document.getElementById("toolBrush"),
+      highlighter: document.getElementById("toolHighlighter"),
+      eraser: document.getElementById("toolEraser"),
+      pan: document.getElementById("toolPan")
+    };
+
+    const state = {
+      tool: "ballpen",
+      color: "#111827",
+      size: 4,
+      touchWrite: true,
+      currentPageId: "p1",
+      pages: [
+        { id: "p1", title: "페이지 1", bg: "lined", camera: { x: 0, y: 0, scale: 1 }, strokes: [], redoStack: [] }
+      ]
+    };
+
+    const activePointers = new Map();
+    let currentStroke = null;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let pinchStartCenter = null;
+    let lastPanPoint = null;
+    let saveTimer = null;
+    let tapCandidate = null;
+
+    function getCurrentPage() {
+      const page = state.pages.find(p => p.id === state.currentPageId) || state.pages[0];
+      if (!Array.isArray(page.strokes)) page.strokes = [];
+      if (!Array.isArray(page.redoStack)) page.redoStack = [];
+      return page;
+    }
+
+    function updateHistoryButtons() {
+      const page = getCurrentPage();
+      const undoEl = document.getElementById("undoBtn");
+      const redoEl = document.getElementById("redoBtn");
+      if (undoEl) undoEl.disabled = page.strokes.length === 0;
+      if (redoEl) redoEl.disabled = page.redoStack.length === 0;
+    }
+
+    function setTool(tool) {
+      state.tool = tool;
+      if (tool === "highlighter") {
+        state.color = "#facc15";
+        colorPicker.value = "#facc15";
+      }
+      Object.entries(toolButtons).forEach(([key, btn]) => {
+        btn.classList.toggle("active", key === tool);
+      });
+      render();
+    }
+
+    function resizeCanvas() {
+      const rect = stageWrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+
+    function screenToWorld(sx, sy) {
+      const cam = getCurrentPage().camera;
+      return {
+        x: (sx - cam.x) / cam.scale,
+        y: (sy - cam.y) / cam.scale
+      };
+    }
+
+    function drawBackground(page, width, height) {
+      const cam = page.camera;
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, width, height);
+
+      if (page.bg === "blank") return;
+
+      const step = 40 * cam.scale;
+      if (step < 6) return;
+
+      const offsetX = ((cam.x % step) + step) % step;
+      const offsetY = ((cam.y % step) + step) % step;
+
+      ctx.save();
+      ctx.strokeStyle = page.bg === "grid" ? "rgba(15, 23, 42, 0.12)" : "rgba(59, 130, 246, 0.18)";
+      ctx.lineWidth = 1;
+
+      if (page.bg === "lined") {
+        for (let y = offsetY; y < height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+        const marginX = cam.x + 88 * cam.scale;
+        if (marginX > 0 && marginX < width) {
+          ctx.strokeStyle = "rgba(239, 68, 68, 0.28)";
+          ctx.beginPath();
+          ctx.moveTo(marginX, 0);
+          ctx.lineTo(marginX, height);
+          ctx.stroke();
+        }
+      } else if (page.bg === "grid") {
+        for (let x = offsetX; x < width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+        for (let y = offsetY; y < height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function computeSegmentWidth(stroke, prev, curr, index, total) {
+      const base = stroke.size;
+      const tool = stroke.tool === "pen" ? "ballpen" : stroke.tool;
+      const p = curr.pressure && curr.pressure > 0 ? curr.pressure : 0.5;
+      const speed = curr.speed || 0;
+
+      if (tool === "eraser") {
+        return Math.max(ERASER_MIN_SIZE, base * ERASER_MULTIPLIER);
+      }
+      if (tool === "highlighter") {
+        return Math.max(14, base * 3.4);
+      }
+      if (tool === "signpen") {
+        return Math.max(2.2, base * 1.35 * (0.94 + p * 0.12));
+      }
+      if (tool === "brush") {
+        const speedFactor = Math.max(0.45, 1.1 - Math.min(speed, 2.0) * 0.3);
+        const progress = total > 1 ? index / (total - 1) : 1;
+        let taper = 1;
+        if (index < 3) taper = 0.65 + (index / 3) * 0.35;
+        if (total > 5 && progress > 0.82) {
+          taper *= Math.max(0.28, 1 - ((progress - 0.82) / 0.18) * 0.72);
+        }
+        const dynamicPressure = curr.hasRealPressure ? (0.45 + p * 1.25) : speedFactor;
+        return Math.max(0.8, base * 1.7 * dynamicPressure * taper);
+      }
+      return Math.max(0.8, base * (0.55 + p * 0.75));
+    }
+
+    function drawOnContext(targetCtx, stroke) {
+      if (!stroke) return;
+      if (stroke.tool === "batch" && Array.isArray(stroke.items)) {
+        for (const sub of stroke.items) drawOnContext(targetCtx, sub);
+        return;
+      }
+      const pts = stroke.points;
+      if (!pts || pts.length === 0) return;
+      const tool = stroke.tool === "pen" ? "ballpen" : stroke.tool;
+
+      targetCtx.save();
+      targetCtx.lineCap = tool === "highlighter" ? "butt" : "round";
+      targetCtx.lineJoin = "round";
+
+      if (tool === "eraser") {
+        targetCtx.globalCompositeOperation = "destination-out";
+        targetCtx.strokeStyle = "rgba(0,0,0,1)";
+        targetCtx.fillStyle = "rgba(0,0,0,1)";
+      } else if (tool === "highlighter") {
+        targetCtx.globalAlpha = 0.42;
+        targetCtx.strokeStyle = stroke.color || "#facc15";
+        targetCtx.fillStyle = stroke.color || "#facc15";
+      } else if (tool === "signpen") {
+        targetCtx.globalAlpha = 0.88;
+        targetCtx.strokeStyle = stroke.color;
+        targetCtx.fillStyle = stroke.color;
+      } else {
+        targetCtx.globalAlpha = 1;
+        targetCtx.strokeStyle = stroke.color;
+        targetCtx.fillStyle = stroke.color;
+      }
+
+      if (pts.length === 1) {
+        const p = pts[0];
+        const r = computeSegmentWidth(stroke, p, p, 0, 1) / 2;
+        targetCtx.beginPath();
+        targetCtx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+        return;
+      }
+
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const next = pts[i + 1];
+        const w = computeSegmentWidth(stroke, prev, curr, i, pts.length);
+        targetCtx.lineWidth = w;
+
+        const startX = i === 1 ? prev.x : (prev.x + curr.x) / 2;
+        const startY = i === 1 ? prev.y : (prev.y + curr.y) / 2;
+        const endX = next ? (curr.x + next.x) / 2 : curr.x;
+        const endY = next ? (curr.y + next.y) / 2 : curr.y;
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(startX, startY);
+        targetCtx.quadraticCurveTo(curr.x, curr.y, endX, endY);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    }
+
+    function render() {
+      const rect = stageWrap.getBoundingClientRect();
+      const page = getCurrentPage();
+      const cam = page.camera;
+
+      drawBackground(page, rect.width, rect.height);
+
+      const off = document.createElement("canvas");
+      const dpr = window.devicePixelRatio || 1;
+      off.width = Math.max(1, Math.floor(rect.width * dpr));
+      off.height = Math.max(1, Math.floor(rect.height * dpr));
+      const octx = off.getContext("2d");
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      octx.save();
+      octx.translate(cam.x, cam.y);
+      octx.scale(cam.scale, cam.scale);
+      for (const s of page.strokes) {
+        drawOnContext(octx, s);
+      }
+      if (currentStroke) drawOnContext(octx, currentStroke);
+      octx.restore();
+
+      ctx.drawImage(off, 0, 0, rect.width, rect.height);
+
+      if (currentStroke && currentStroke.tool === "eraser" && currentStroke.points.length > 0) {
+        const lastPt = currentStroke.points[currentStroke.points.length - 1];
+        const sx = lastPt.x * cam.scale + cam.x;
+        const sy = lastPt.y * cam.scale + cam.y;
+        const radius = (Math.max(ERASER_MIN_SIZE, currentStroke.size * ERASER_MULTIPLIER) * cam.scale) / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.8)";
+        ctx.fillStyle = "rgba(239, 68, 68, 0.14)";
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateHistoryButtons();
+    }
+
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }, 250);
+    }
+
+    function renderPageBar() {
+      [...pageBar.querySelectorAll(".page-chip")].forEach(el => el.remove());
+      state.pages.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-chip" + (p.id === state.currentPageId ? " active" : "");
+        btn.textContent = p.title || `페이지 ${idx + 1}`;
+        btn.addEventListener("click", () => {
+          state.currentPageId = p.id;
+          bgSelect.value = p.bg;
+          renderPageBar();
+          render();
+          scheduleSave();
+        });
+        pageBar.insertBefore(btn, addPageBtn);
+      });
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function canWriteWithPointer(e) {
+      if (state.tool === "pan") return false;
+      if (e.pointerType === "pen") return true;
+      return state.touchWrite;
+    }
+
+    // 앱 내부 CSS 전체화면만 전환하여 하단 안드로이드 시스템 안내 토스트 없이 동작
+    function toggleFullscreen(forceState) {
+      const next = typeof forceState === "boolean" ? forceState : !appEl.classList.contains("is-fullscreen");
+      appEl.classList.toggle("is-fullscreen", next);
+      fullscreenBtn.classList.toggle("active", next);
+      requestAnimationFrame(resizeCanvas);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      const pos = getPointerPos(e);
+      activePointers.set(e.pointerId, pos);
+
+      if (activePointers.size >= 2) {
+        tapCandidate = null;
+        currentStroke = null;
+        lastPanPoint = null;
+        const pts = [...activePointers.values()];
+        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        pinchStartCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        pinchStartScale = getCurrentPage().camera.scale;
+        render();
+        return;
+      }
+
+      // 일반 화면에서 한 번 탭 시 전체화면 전환 후보 기록 (12px 이내, 350ms 이내 완화 적용)
+      if (!appEl.classList.contains("is-fullscreen")) {
+        tapCandidate = {
+          pointerId: e.pointerId,
+          startX: pos.x,
+          startY: pos.y,
+          startTime: performance.now(),
+          moved: false
+        };
+      } else {
+        tapCandidate = null;
+      }
+
+      if (!canWriteWithPointer(e)) {
+        lastPanPoint = pos;
+        return;
+      }
+
+      const world = screenToWorld(pos.x, pos.y);
+      const effectiveTool = (e.pointerType === "pen" && (e.buttons & 32)) ? "eraser" : state.tool;
+      const hasRealPressure = e.pointerType === "pen" && e.pressure > 0 && e.pressure !== 0.5;
+      currentStroke = {
+        tool: effectiveTool,
+        color: effectiveTool === "highlighter" ? (state.color || "#facc15") : state.color,
+        size: state.size,
+        points: [{
+          x: world.x,
+          y: world.y,
+          pressure: hasRealPressure ? e.pressure : 0.55,
+          hasRealPressure,
+          speed: 0,
+          t: performance.now()
+        }]
+      };
+      render();
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      const pos = getPointerPos(e);
+      activePointers.set(e.pointerId, pos);
+      const page = getCurrentPage();
+
+      if (tapCandidate && tapCandidate.pointerId === e.pointerId) {
+        if (Math.hypot(pos.x - tapCandidate.startX, pos.y - tapCandidate.startY) > 12) {
+          tapCandidate.moved = true;
+        }
+      }
+
+      if (activePointers.size >= 2) {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        const nextScale = Math.min(4, Math.max(0.25, pinchStartScale * (dist / pinchStartDist)));
+        const worldBefore = {
+          x: (pinchStartCenter.x - page.camera.x) / page.camera.scale,
+          y: (pinchStartCenter.y - page.camera.y) / page.camera.scale
+        };
+        page.camera.scale = nextScale;
+        page.camera.x = center.x - worldBefore.x * nextScale;
+        page.camera.y = center.y - worldBefore.y * nextScale;
+        pinchStartCenter = center;
+        render();
+        return;
+      }
+
+      if (currentStroke) {
+        const world = screenToWorld(pos.x, pos.y);
+        const prev = currentStroke.points[currentStroke.points.length - 1];
+        const now = performance.now();
+        const dt = Math.max(1, now - (prev.t || now));
+        const dist = Math.hypot(world.x - prev.x, world.y - prev.y);
+        if (dist < 0.35) return;
+        const speed = dist / dt;
+        const hasRealPressure = e.pointerType === "pen" && e.pressure > 0 && e.pressure !== 0.5;
+        currentStroke.points.push({
+          x: world.x,
+          y: world.y,
+          pressure: hasRealPressure ? e.pressure : 0.55,
+          hasRealPressure,
+          speed,
+          t: now
+        });
+        render();
+      } else if (lastPanPoint) {
+        page.camera.x += pos.x - lastPanPoint.x;
+        page.camera.y += pos.y - lastPanPoint.y;
+        lastPanPoint = pos;
+        render();
+      }
+    });
+
+    function finishPointer(e) {
+      const wasQuickTap =
+        tapCandidate &&
+        tapCandidate.pointerId === e.pointerId &&
+        !tapCandidate.moved &&
+        (performance.now() - tapCandidate.startTime) <= 350 &&
+        e.type === "pointerup";
+
+      activePointers.delete(e.pointerId);
+      if (tapCandidate && tapCandidate.pointerId === e.pointerId) {
+        tapCandidate = null;
+      }
+
+      // 일반 화면에서 12px 이내·350ms 이내 단일 탭이면 점 찍기 없이 곧바로 전체화면으로 전환
+      if (wasQuickTap && !appEl.classList.contains("is-fullscreen")) {
+        currentStroke = null;
+        if (activePointers.size === 0) lastPanPoint = null;
+        toggleFullscreen(true);
+        return;
+      }
+
+      if (currentStroke && currentStroke.points.length > 0) {
+        const page = getCurrentPage();
+        currentStroke.points = currentStroke.points.map(({ x, y, pressure, hasRealPressure, speed }) => ({
+          x: Math.round(x * 100) / 100,
+          y: Math.round(y * 100) / 100,
+          pressure,
+          hasRealPressure,
+          speed: Math.round((speed || 0) * 100) / 100
+        }));
+        const isIntentionalStroke = currentStroke.points.length >= 2;
+        page.strokes.push(currentStroke);
+        if (isIntentionalStroke) {
+          page.redoStack = [];
+        }
+        currentStroke = null;
+        scheduleSave();
+      }
+
+      if (activePointers.size === 0) {
+        lastPanPoint = null;
+      }
+      render();
+    }
+
+    canvas.addEventListener("pointerup", finishPointer);
+    canvas.addEventListener("pointercancel", finishPointer);
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const page = getCurrentPage();
+      const pos = getPointerPos(e);
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      const nextScale = Math.min(4, Math.max(0.25, page.camera.scale * factor));
+      const worldBefore = screenToWorld(pos.x, pos.y);
+      page.camera.scale = nextScale;
+      page.camera.x = pos.x - worldBefore.x * nextScale;
+      page.camera.y = pos.y - worldBefore.y * nextScale;
+      render();
+      scheduleSave();
+    }, { passive: false });
+
+    Object.entries(toolButtons).forEach(([key, btn]) => {
+      btn.addEventListener("click", () => setTool(key));
+    });
+
+    document.querySelectorAll(".swatch").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.color = btn.dataset.color;
+        colorPicker.value = state.color;
+        if (state.tool === "eraser" || state.tool === "pan") setTool("ballpen");
+      });
+    });
+
+    colorPicker.addEventListener("input", (e) => {
+      state.color = e.target.value;
+      if (state.tool === "eraser" || state.tool === "pan") setTool("ballpen");
+    });
+
+    sizeRange.addEventListener("input", (e) => {
+      state.size = Number(e.target.value);
+      sizeLabel.textContent = `${state.size}px`;
+    });
+
+    bgSelect.addEventListener("change", (e) => {
+      getCurrentPage().bg = e.target.value;
+      render();
+      scheduleSave();
+    });
+
+    touchWriteBtn.addEventListener("click", () => {
+      state.touchWrite = !state.touchWrite;
+      touchWriteBtn.classList.toggle("active", state.touchWrite);
+      touchWriteBtn.textContent = state.touchWrite ? "손터치 ON" : "S펜 전용";
+    });
+
+    function performUndo() {
+      activePointers.clear();
+      lastPanPoint = null;
+      if (currentStroke && currentStroke.points.length > 0) {
+        const page = getCurrentPage();
+        page.strokes.push(currentStroke);
+        currentStroke = null;
+      }
+      const page = getCurrentPage();
+      if (page.strokes.length === 0) return;
+      page.redoStack.push(page.strokes.pop());
+      render();
+      scheduleSave();
+    }
+
+    function performRedo() {
+      activePointers.clear();
+      lastPanPoint = null;
+      currentStroke = null;
+      const page = getCurrentPage();
+      if (page.redoStack.length === 0) return;
+      page.strokes.push(page.redoStack.pop());
+      render();
+      scheduleSave();
+    }
+
+    function bindInstantButton(id, handler) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      let handledByPointer = false;
+      btn.addEventListener("pointerup", (e) => {
+        if (btn.disabled) return;
+        e.preventDefault();
+        e.stopPropagation();
+        handledByPointer = true;
+        handler();
+        setTimeout(() => { handledByPointer = false; }, 350);
+      });
+      btn.addEventListener("click", (e) => {
+        if (handledByPointer || btn.disabled) return;
+        e.preventDefault();
+        handler();
+      });
+    }
+
+    bindInstantButton("undoBtn", performUndo);
+    bindInstantButton("redoBtn", performRedo);
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) performRedo();
+        else performUndo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        performRedo();
+      }
+    });
+
+    fullscreenBtn.addEventListener("click", () => toggleFullscreen());
+    exitFullscreenBtn.addEventListener("click", () => toggleFullscreen(false));
+
+    document.getElementById("resetViewBtn").addEventListener("click", () => {
+      getCurrentPage().camera = { x: 0, y: 0, scale: 1 };
+      render();
+      scheduleSave();
+    });
+
+    document.getElementById("clearPageBtn").addEventListener("click", () => {
+      const page = getCurrentPage();
+      if (page.strokes.length === 0) return;
+      if (!confirm("현재 페이지의 필기를 모두 지울까요?")) return;
+      page.redoStack.push({ tool: "batch", items: [...page.strokes] });
+      page.strokes = [];
+      render();
+      scheduleSave();
+    });
+
+    addPageBtn.addEventListener("click", () => {
+      const n = state.pages.length + 1;
+      const newPage = {
+        id: "p_" + Date.now(),
+        title: `페이지 ${n}`,
+        bg: getCurrentPage().bg,
+        camera: { x: 0, y: 0, scale: 1 },
+        strokes: [],
+        redoStack: []
+      };
+      state.pages.push(newPage);
+      state.currentPageId = newPage.id;
+      renderPageBar();
+      render();
+      scheduleSave();
+    });
+
+    async function shareCurrentNote() {
+      const page = getCurrentPage();
+      const title = page.title || "note";
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) return;
+      const file = new File([blob], `${title}.png`, { type: "image/png" });
+
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        try {
+          await navigator.share({ title, files: [file] });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          return;
+        } catch (err) {}
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title}.png`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("shareNoteBtn").addEventListener("click", shareCurrentNote);
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), state }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `snote_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => jsonInput.click());
+    jsonInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const src = parsed.state || parsed;
+        if (!Array.isArray(src.pages) || src.pages.length === 0) throw new Error("형식 오류");
+        state.pages = src.pages.map(p => ({
+          ...p,
+          strokes: Array.isArray(p.strokes) ? p.strokes : [],
+          redoStack: Array.isArray(p.redoStack) ? p.redoStack : []
+        }));
+        state.currentPageId = src.currentPageId || src.pages[0].id;
+        state.color = src.color || state.color;
+        state.size = src.size || state.size;
+        colorPicker.value = state.color;
+        sizeRange.value = state.size;
+        sizeLabel.textContent = `${state.size}px`;
+        bgSelect.value = getCurrentPage().bg || "lined";
+        renderPageBar();
+        render();
+        scheduleSave();
+      } catch (err) {
+      } finally {
+        jsonInput.value = "";
+      }
+    });
+
+    document.getElementById("exportPngBtn").addEventListener("click", () => {
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${getCurrentPage().title || "note"}.png`;
+      a.click();
+    });
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("snote_standalone_v1");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.pages) && parsed.pages.length > 0) {
+          Object.assign(state, parsed);
+          state.pages.forEach(p => {
+            if (!Array.isArray(p.strokes)) p.strokes = [];
+            if (!Array.isArray(p.redoStack)) p.redoStack = [];
+          });
+          if (state.tool === "pen") state.tool = "ballpen";
+          setTool(state.tool);
+          colorPicker.value = state.color || "#111827";
+          sizeRange.value = state.size || 4;
+          sizeLabel.textContent = `${sizeRange.value}px`;
+          bgSelect.value = getCurrentPage().bg || "lined";
+          touchWriteBtn.classList.toggle("active", state.touchWrite);
+          touchWriteBtn.textContent = state.touchWrite ? "손터치 ON" : "S펜 전용";
+        }
+      } catch (e) {}
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      });
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    loadSaved();
+    renderPageBar();
+    resizeCanvas();
+  </script>
+</body>
+</html>

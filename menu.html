@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>하루 메뉴 구성 PRO</title><style>
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;max-width:100vw;font-family:sans-serif;background:#f1f5f9;color:#0f172a}header{background:#0f766e;color:#fff;padding:14px}h1{margin:0;font-size:22px}main{padding:6px;font-size:13px;max-width:900px;margin:auto}.card{background:#fff;border-radius:10px;padding:6px;margin-bottom:5px;box-shadow:0 1px 6px #0002}.slot{padding:5px;margin:4px 0;touch-action:pan-y;border:2px solid #cbd5e1;border-radius:12px;padding:10px;margin:8px 0}.slot b{color:#0f766e}.slot .name{font-size:20px;font-weight:900;margin:4px 0}button{border:0;border-radius:9px;padding:9px 12px;background:#0f766e;color:#fff;font-weight:800;margin:3px}button.sub{background:#e2e8f0;color:#0f172a}input,select{max-width:100%;width:100%;padding:9px;border:1px solid #94a3b8;border-radius:9px;font-size:16px}.warn{color:#dc2626;font-weight:800}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.slot.sel{border-color:#dc2626;background:#fef2f2}.slot.sel .name{color:#dc2626}button{padding:4px 6px;font-size:12px}input,select{padding:4px;font-size:13px}h2{font-size:15px;margin:4px 0}.slot .name{font-size:15px}
+</style></head><body><header><h1>하루 메뉴 구성 PRO</h1><div>400~500명 군의식당 하루 식단</div></header><main>
+<section class="card"><div class="row"><label>날짜 <input id="date" type="date"></label><label>인원 <input id="people" type="number" value="400" min="1"></label><label>이모 인원 <input id="helpers" type="number" value="4" min="1" onchange="render()"></label></div>
+<button id="auto">🎲 하루 메뉴 자동 추천</button><button id="loadKitchen" type="button" class="sub">주방관리 전체 메뉴 불러오기</button><label><input id="season" type="checkbox" checked> 계절에 맞는 메뉴만</label><button id="save" class="sub">저장</button><button id="copy" class="sub">복사·공유</button>
+<p id="msg"></p></section>
+<section class="card" id="slots"></section>
+<section class="card"><h2>점검</h2><div id="check"></div></section>
+<section class="card"><h2>이모 작업량 · 야채 환산</h2><div id="work"></div></section>
+<section class="card"><h2>아침 7시~10시 30분 지침</h2><div id="guide"></div><textarea id="guideMemo" rows="3" placeholder="내 의견 기록" style="width:100%"></textarea><button id="guideSave" type="button">의견 저장</button></section>
+<section class="card"><h2>품목·인원수·재료량 기록 환산</h2>
+<input id="recItem" placeholder="품목·메뉴 가나다순" list="menuList"><datalist id="menuList"></datalist><input id="newMenu" placeholder="새 메뉴 이름"><select id="newCat"><option>주찬</option><option>부찬</option><option>반찬</option><option>국·찌개</option><option>사이드</option><option>샐러드</option></select><button id="addMenu" type="button">메뉴 첨가</button><button id="delMenu" type="button" class="sub">메뉴 삭제</button><div id="menuScroll" style="max-height:180px;overflow:auto;border:1px solid #cbd5e1;border-radius:8px;padding:6px"></div><input id="recPeople" type="number" placeholder="기록 인원수"><input id="recAmt" type="number" step="0.1" placeholder="재료량"><input id="recUnit" placeholder="단위(kg 등)">
+<button id="recSave" type="button">기록 저장</button><button id="recLoad" type="button" class="sub">기록 불러오기</button><p id="recOut"></p><div id="recList"></div></section>
+<section class="card"><h2>1인당 재료비 환산</h2>
+<p>품목, 쓴 금액, 인원을 넣으면 1인당 금액이 나옵니다. 자료를 올리시면 그 자료로 계산하게 넣겠습니다.</p>
+<input id="costItem" placeholder="품목·메뉴 가나다순" list="menuList"><input id="costAmt" type="number" placeholder="쓴 금액(원)"><input id="costPeople" type="number" placeholder="인원" value="400">
+<button id="costBtn" type="button">1인당 계산</button><p id="costOut"></p></section>
+<section class="card"><h2>예상 주문표 합산</h2><div id="order"></div><button id="orderCopy" class="sub">주문표 복사·공유</button></section>
+</main><script>
+var DATA={"주찬": ["LA갈비", "간장돈불고기", "간장불고기", "간장제육볶음", "갈비찜", "구이 스테이크", "김치제육볶음", "깐풍기", "냉채족발 무침", "너비아니/떡갈비", "녹차크림연어스테이크", "단호박돼지갈비찜", "닭갈비", "닭갈비김치볶음", "닭강정", "닭볶음탕 (압력솥)", "데리야끼순살치킨", "돈가스", "돈갈비찜", "돈육강정", "돈육떡강정", "돈육마파두부", "돈육마파두부(매콤)", "돼지갈비", "돼지갈비찜", "돼지고기수육", "돼지불고기", "돼지수육", "두부참치조림", "등갈비김치찜", "등갈비매운오렌지소스", "등갈비매운오렌지소스찜", "떡갈비", "떡갈비 데리야끼조림", "떡갈비/소스", "떡갈비구이", "떡꼬치", "매운닭갈비", "매운등갈비찜", "매콤 오징어볶음", "매콤돈갈비찜(자투리)", "매콤마파두부", "매콤제육볶음", "매콤한파인애플스테이크", "목살스테이크", "묵은지돼지갈비찜", "미니단족발", "미니돈가스", "미니돈가스/소스", "미니돈족발", "미트볼깐풍기", "바베큐보쌈", "보쌈", "불고기백반", "소불고기", "소불고기(당면)", "수육", "수육보쌈", "순살간장치킨", "순살간장치킨(깐풍)", "순살닭강정", "순살치킨", "순살치킨/깐풍소스", "순살치킨/소스", "순살치킨/양념소스", "순살치킨강정", "시금치제육볶음", "아귀찜", "안동찜닭", "알감자구이조림(강정)", "야채참치무침", "양념꽃게", "양념꽃게무침", "양배추·챱스테이크", "연어스테이크", "오돌갈비찜", "오삼불고기", "오징어볶음(부찬)", "오징어볼강정", "오징어제육볶음", "유산슬", "절단꽃게무침", "제육간장불고기", "족발", "족발무침", "족발요리", "중화찜닭", "쭈꾸미해물찜", "참치감자조림", "참치김치볶음", "참치무조림", "참치야채조림", "참치캔단호빅조림", "찹스테이크", "춘천닭갈비", "치킨크림스테이크", "카레", "코다리강정", "콩나물오삼불고기", "콩나물제육볶음", "콩나물해물찜", "튀김·강정", "튀김·강정·구이", "파인애플비프스테이크", "파인애플소스비프스테이크", "파인애플스테이크", "폭찹스테이크", "하이라이스", "함박스테이크", "함박스테이크/소스", "후라이드치킨/소스"], "부찬": ["(멸치)두부조림", "가자미무조림", "가자미조림", "가자미튀김", "가지표고버섯볶음", "간장돼지볶음", "갈치무조림", "감자돼지고기장조림", "감자어묵조림", "감자채(햄채)볶음", "건새우마늘쫑볶음", "게맛살오징어볼튀김", "게맛살오징어튀김", "계란장조림", "고등어 김치", "고등어감자조림", "고등어구이", "고등어김치조림", "고등어김치찜", "고등어무조림", "고등어무조림1", "고등어시래기/무조림", "고등어조림", "고등어카레튀김", "고등어튀김", "곤약돈장조림가오리회무침", "구이 오징어땅콩버터", "구이 통삼겹살 흑임자머스타드", "김치 삼치 고등어조림", "김치삼치조림", "깐쇼새우", "꼴뚜기버섯장조림", "꽈리고추어묵볶음", "느타리어묵볶음", "달걀스크램블", "달걀찜", "닭고기조림", "닭고기토마토스튜", "닭김치찜", "닭다리백숙", "닭다리치즈구이", "닭찜·매운닭찜", "데리야끼파닭", "돈육무/메추리알조림", "돈채느타리버섯볶음", "동태무조림", "동태조림", "돼지고기고추말이", "돼지고기김치", "돼지고기김치찜", "돼지고기장조림", "돼지고기콩나물찜", "된장달걀볶음", "된장소스고등어구이", "된장소스돼지고기구이", "두부가지조림", "두부계란오븐구이", "두부김치", "두부된장쌈장", "두부조림", "두부피튀김", "떡비엔나감자튀김", "떡비엔나감자튀김/칠리", "맛살냉채", "맛살느타리볶음", "맛살숙주팽이버섯볶음", "맛살어묵볶음", "맛살오징어볼튀김", "맛살채소볶음", "맛살튀김", "매운닭찜", "매콤돈민찌두부조림", "매콤돈육두부조림", "매콤어묵감자조림", "매콤어묵볶음", "매콤한해물커리", "메추리알감자조림", "메추리알곤약장조림", "메추리알돈장조림", "메추리알마늘쫑조림", "메추리알조림", "모둠버섯볶음", "모둠해물콩나물찜", "무말랭이+오징어채", "무우건새우조림", "묵은김치닭찜", "묵은지김치닭찜", "미더덕/해물콩나물찜", "미역줄기햄채(맛살)볶음", "미역줄기햄채볶음", "배연정 저염 간장게장", "백종원 초간장 골뱅이", "버섯두부조림", "버섯호박볶음", "베이컨숙주나물볶음", "부추달걀볶음", "브로컬리두부", "비엔나볶음", "사각햄감자조림", "사각햄구이", "사각햄야채볶음", "삼겹살구이", "삼치데리야끼조림", "삼치무조림", "삼치조림", "새송이버섯볶음", "새송이버섯야채볶음", "새송이버섯조림", "새송이파프리카볶음", "새우꽈리고추볶음", "새우날치알파인애플볶음", "새우젓호박볶음", "새우튀김", "새우튀김(완제)", "서양식계란찜프리타타", "소고기달걀장조림", "소고기알감자조림", "소고기장", "소고기장조림", "숙주맛살볶음", "양념게장", "양념어묵", "어묵감자볶음", "어묵계란조림", "어묵조림", "연두부양념장", "오렌지소스닭", "오렌지소스닭구이", "오양맛살튀김", "오이맛살겨자냉채", "오징어떡볶음", "오징어링튀김", "오징어볼튀김", "오징어젓갈", "오징어채", "오징어채꽈리고추조림", "오징어채볶음", "오징어콩나물찜", "온두부", "온두부/양념간장", "온두부/양념장", "우삼겹숙주볶음", "우삼겹숙주볶음(부찬)", "자반고등어", "자반고등어(반토막)", "자반고등어구이(반쪽)", "중화해물볶음", "집게다리맛살튀김", "쭈꾸미콩나물찜", "쭈꾸미해물", "청파래오징어까스", "칠리가지새우", "칠리새우", "코다리리조림", "코다리무조림", "코다리조림", "통새우튀김", "통새우튀김(완제)", "표고새송이볶음", "푸딩계란찜", "한방닭다리백숙", "해물중화볶음", "해물중화볶음(부찬)", "해물중화볶음(유산슬)", "해물콩나물찜", "햄감자채볶음", "햄야채볶음", "햄채감자채볶음", "훈제오리버섯볶음", "훈제오리볶음", "훈제오리야채볶음", "훈제오리야채볶음(부찬)"], "반찬": ["(빨간)멸치볶음",          "sample_1", "sample_2", "가오리회무침", "가지나물", "가지나물 무침", "가지나물볶음", "가지된장무침", "가지들깨가루무침", "가지들깨나물", "가지무침", "가지볶음", "가지애호박무침", "가지초절임", "가지튀김", "가지튀김/마늘튀김", "가지파프리카볶음", "감바스", "감자간장조림", "감자단호박조림", "감자범벅", "감자조림", "감자채볶음", "감자칩튀김", "감자튀김", "강된장", "건파래무침", "게살겨자초무침", "견과·땅콩조림", "견과류땅콩조림", "견과류매콤멸치볶음", "견과류멸치볶음", "견과류연근조림", "고구마단호박튀김", "고구마순무침", "고구마조림", "고구마줄기볶음", "고구마칠리소스조림", "고구마튀김", "고기쪽파볶음", "고로케+김말이튀김", "고로케/김말이튀김", "고사리나물", "고사리돈채볶음", "고사리볶음", "고추잎무침", "고추장 마늘쫑무침", "고추장감자조림", "고추장멸치볶음", "고춧잎나물", "고춧잎무침", "곤드레나물밥/양념장", "곤약돈장조림", "곤약된장조림", "골뱅이무침", "골뱅이무침 백종원", "교촌허니콤보", "구운김/달래간장", "구이 채소", "근대된장들깨무침", "김 시금치무침", "김가루 무침", "김말이튀김", "김자반", "김자반무침", "김치", "김치볶음", "김치찜", "깻잎.쑥갓튀김", "깻잎나물", "깻잎순무침", "깻잎절임", "꼬들빼기야채무침", "꼬막무침", "꽁치무조림", "꽈리고추/오이고추 된장무침", "꽈리고추감자조림", "꽈리고추돈육감자조림", "꽈리고추멸치간장조림", "꽈리고추멸치볶음", "꽈리고추무침", "꽈리고추찜", "꽈리멸치볶음", "나물무침", "나초튀김", "낙지젓갈야채무침", "난자완스", "날치알 두부 무침", "냉이 무침", "냉이오징어살무침", "냉채콩나물", "노각무침", "느타리버섯고추장무침", "느타리버섯무침", "느타리버섯부추초무침", "다시마채무침", "다시마채액젓무침", "단무지", "단무지/부추무침", "단무지무침", "단호박감자조림", "단호박고로케", "단호박조림", "단호박튀김", "달래오이초무침", "닭껍질무침", "더덕지야채무침", "도라지 무나물", "도라지달래초무침", "도라지무침", "도라지사과무침", "도라지야채무침", "도라지야채초무침", "도라지오이 무침", "도라지오이초무침", "도라지오징어초무침", "도라지쪽파초무침", "도토리묵/양념장", "도토리묵무침", "도토리묵신김치김무침", "도토리묵참나물무침", "돈나물", "돈나물/초장", "돈민찌가지나물", "돈육감자조림", "돈육고사리볶음", "돈육김치찜", "돈육바베큐폭찹", "돈육바베큐폭챱/떡볶음", "돈육장조림", "돈채가지볶음", "돈채고사리볶음", "돌나물/초장", "돌나물배생채", "돌미나리 비름나물", "동그랑땡조림", "된장고추지", "된장두릅무침", "두릅된장무침(염장두릅).초장", "두릅무침", "두반장말린가지볶음", "두부나물무침", "두부날치알무침 만드는 법", "두부브로콜리무침", "두부시굼차깨소스무침", "두부시금치깨소스무침", "두부시금치무침", "두부톳무침", "들깨가루나물", "들깨가지무침", "들깨가지볶음", "들깨나물", "등뼈김치찜", "딸기잼샌드위치", "땅콩조림", "락교마늘쫑무침", "마늘쫑 양파/오징어채무침", "마늘쫑멸치볶음", "마늘쫑무침", "마늘쫑양파무침", "만능 간장양념장 (10인분 배치)", "말린가지볶음", "맛살/콩나물겨자냉채", "맛살숙주나물", "맛살숙주나물/단무지", "매운감자조림", "매운등뼈찜", "매운알감자조림", "매운알마늘지무침", "매콤멸치볶음", "매콤알마늘지", "매콤알마늘지무침", "매콤청경채무침", "머위잎된장들깨무침", "메란돈장조림", "메란돈장조림(꽈리)", "메인·육류·해산물", "멸치고구마줄기볶음", "멸치꽈리고추볶음", "멸치호두마늘쫑조림", "명엽채무침", "명엽채볶음", "모둠야채튀김", "목이버섯오이맛살초무침", "무나물", "무말랑이무침", "무말랭이", "무말랭이 무숙채", "무말랭이무침", "무말랭이야채무침", "무생채", "무생채 무숙채", "무생채무침", "무숙채", "무쌈", "무채더덕지야채무침", "무채북어채무침", "무채북어채야채무침", "무채북어초무침", "물김치", "물미역오이초무침", "물미역초", "물미역초무침", "물파래무무침", "물파래무생채", "물파래무침", "물파래초무침", "미나리나물", "미나리무침", "미나리상추무침", "미나리팽이버섯무침", "미니소세지튀김", "미니핫도그", "미니핫도그튀김", "미더덕콩나물찜", "미역나물", "미역된장무침", "미역오이초무침", "미역줄기볶음", "미역초무침", "미역초장무침", "미트볼", "미트볼데리야끼조림", "미트볼떡조림", "미트볼떡조림(남은알감자조림이용)", "미트볼떡조림매콤달콤 미트볼 떡조림 : 네이버 포스트", "미트볼볶음", "민찌가지볶음", "민찌가지볶음돈채가지볶음", "바지락/강된장강된장", "바지락초무침", "반달단무지", "반달단무지무침", "반달단무지빨간무침", "방풍나물된장무침", "배추·봄동 겉절이", "배추된장", "배추된장무침", "배추우거지된장콩가루무침", "백김치", "버섯무침", "복껍질야채초무침", "복껍질야채초무침민찌가지볶음", "볶음", "볶음·조림류", "볼락튀김", "볼로네제미트볼", "봄나물겉절이", "봄동(배추)겉절이", "봄동겉절이", "봄동달래무침", "부추겉절이", "부추두부무침", "부추무침(액젓)", "부추오이무침", "부추팽이버섯무침", "북어채 도라지무침", "북어채무말랭이초무침", "북어채무채초무침", "브로컬리/오징어/두부무침", "브로컬리된장마요네즈무침", "브로컬리두부무침", "브로컬리야채초무침 (초고추장)", "브로콜리&초장", "브로콜리두부무침", "브로콜리숙회", "브로콜리숙회.초장", "비름", "비름나물", "비름나물 원추리돌미나리무침", "비름된장무침", "뽈락튀김", "사과무생채", "사과무생채 무침", "삭힌고추무침", "삭힌고추잎무침", "산고추지", "상추쪽파부추겉절이", "새송이무침", "새송이버섯무침", "새송이오이초무침", "새콤달콤한 물파래무침", "새호박볶음", "생김+간장", "생깻잎양념무침", "생선까스", "생선까스(부찬)", "생선까스/타르타르", "생양파", "생양파,오이,고추,마늘", "생채무", "세발나물맛살된장무침", "소세지야채볶음", "소세지케첩볶음", "소세지콩나물찜", "수제야채튀김", "숙주", "숙주나물", "숙주나물초고추장무침", "숙주맛살무침", "숙주무우채무침", "숙주오이무침", "시금치/두부/김/오징어무침", "시금치김무침", "시금치나물", "시금치된장", "시금치된장무침", "시금치두부무침", "시금치땅콩무침", "시금치무침", "시금치오징어무침", "시래기나물", "시래기된장무침", "시래기된장조림", "시레기나물", "식빵튀김", "실곤약 야채무침", "쌀게무침", "쌀게야채무침", "쌈다시마", "쌈다시마/쌈장,초장", "쌈다시마/초장", "쌈채소", "쌈채소/쌈장", "쌈채소/쌈장쌈채소/쌈", "쑥갓/두부무침", "쑥갓무침", "아삭고추된장무침", "알감자", "알감자꽈리고추조림", "알감자조림", "알마늘지고추장무침", "애기고추멸치간장조림", "애호박검정깨무침", "애호박된장들깨무침", "애호박볶음", "야채고로께", "야채고로케", "양념고추지", "양념고추지무침", "양념깻잎지", "양념생깻잎지", "양배추 오이무침", "양배추무침", "양배추사과무침", "양배추쌈", "양배추쌈/쌈장", "양배추쌈/양념장", "양배추쌈/젓갈+쌈장", "양장피", "양장피(부찬)", "양파장아찌", "양파튀김", "어묵콩나물무침", "얼갈이겉절이", "얼갈이겉절이(부추)", "얼갈이무침", "연근", "연근조림", "열기(장문볼락)튀김", "열기튀김", "열무김치", "열무된장", "열무된장나물", "열무무조림", "옛날소세지", "오복지야채무침", "오복채무침", "오이 미역초", "오이/맛살/숙주/양배추무침", "오이고추된장", "오이고추된장무침", "오이고추마늘 조림", "오이도라지무침", "오이무생채", "오이무침", "오이미역초무침", "오이부추무침", "오이생채", "오이양파된장무침", "오이양파초무침", "오이지무침", "오징어/도라지/오이/미나리/북어채무침", "오징어/무초무침", "오징어미나리초무침", "오징어오이무침", "오징어젓갈 무침", "오징어젓갈야채(무채)무침", "오징어젓갈야채무침", "오징어채 무말랭이 무침", "오징어채무침", "오징어초무침", "오징어콩나물", "오향장육", "올방개묵무침", "우거지꽁치조림", "우묵무침", "우엉", "우엉떡조림", "우엉무초고추장무침", "우엉오징어무침", "우엉조림", "원추리", "유린기", "유부튀김", "유채", "유채(얼갈이)겉절이", "유채겉절이", "유채나물겉절이", "유채나물된장들깨무침", "이탈리안미트볼", "잔멸치조림", "장문볼락튀김", "장문뽈락튀김", "장문뿔락튀김", "장아찌고추", "장조림", "조갯살무나물", "조갯살무채나물", "조림", "주찬·육류·해산물", "준메인", "중국식가지볶음", "중식청경채볶음", "쥐포볶음", "진미채무침", "짜사이무침 오독오독 식감", "짠지무침", "짠지무침(오복채)", "쪽파", "쪽파 김", "쪽파/김무침", "쪽파고추장무침", "쪽파무침", "쪽파무침(시세.부추오이)", "쫄면무침", "쫄면야채무침", "찜", "참나물", "참나물무침", "천사채무침", "청경채나물", "청경채된장무침", "청경채들깨나물", "청경채땅콩무침", "청경채볶음", "청경채초장무침", "청포묵", "청포묵김무침", "청포묵무침", "청포묵무침 데침 숙주나물이나 김가루을 버무림", "청포묵지단무침", "청포숙주나물", "춘권튀김", "취나물", "취나물두부무침", "취나물들깨볶음", "취나물무침", "치커리겉절이", "콩나물/어묵무침", "콩나물겨자채", "콩나물맛살냉채", "콩나물맛살초무침", "콩나물무침", "콩나물시금치무침", "콩나물오뎅찜", "콩나물톳무침", "콩나물파래무침", "콩나물해파리냉채", "콩불", "콩자반", "크래미날치알무침", "타코야끼튀김", "타코야끼튀김/소스2", "토란대들깨나물", "토란대들깨무침", "토란대들깨볶음", "토마토무침", "톳 콩나물 무침", "톳나물/두부무침", "통도라지야채무침", "통도라지쪽파무침", "튀김", "파래무무침", "파래무침", "파래부추무침", "파프리카숙주나물", "팽이부추무침", "포크스튜", "표고버섯부추무침", "풋마늘무침", "피클간장", "하얀도라지나물", "한치 미나리무침", "해초무침", "해파리냉채", "허니버터건빵튀김", "호박나물", "호박나물볶음", "호박된장무침", "호박볶음", "홍어무침", "황태채무침", "후랑크소세지야채볶음", "훈제오리부추무침"], "국·찌개": ["(사골)배추맑은된장국", "가지냉국", "가지냉잡채", "갈비탕", "감자국", "감자그라탕", "감자탕", "게맛살냉채", "계란감자국", "계란국", "계란부추국", "계란북어국", "계란탕", "고구마맛탕", "고추장찌개", "골뱅이배추된장국", "골뱅이비빔국수", "곰탕", "곰탕(+스지)", "국·탕·찌개류", "근대된장국", "김국", "김치국", "김치떡국", "김치만두국", "김치말이냉국", "김치어묵국", "김치찌개", "김치콩나물국", "꽁치통조림찌개", "꽃게어묵탕", "꽃게탕", "꿀탕수육", "끄리탕·탕국", "냉국 (노각)", "냉국 (콩나물)", "냉국 냉요리", "냉면", "냉면초계", "냉모밀", "냉채게맛살", "냉채콩나물", "다슬기탕", "닭곰탕", "닭도리탕", "닭볶음탕", "닭칼국수", "대구매운탕", "돈육김치찌개", "돈육비지찌개", "동태매운탕", "동태찌개", "돼지국밥", "돼지짜글이", "된장국", "된장미역국", "된장찌개", "두부김치", "두부김치국", "두부된장국", "들깨감자국", "들깨무채국", "들깨무채미역국", "들깨미역국", "등뼈감자탕", "떡만두국", "맑은 콩나물무채국", "맑은(땡초)콩나물국", "맑은동태국", "맑은미역국", "맑은소고기무국", "맑은오징어국", "맑은콩나물국", "맛살냉채", "맛살해파리냉채", "맛탕", "매생이국", "매콤순두부찌개", "매콤콩나물국", "메추리알국물떡볶이", "모둠해물계란탕(녹말)", "모둠해물알곤탕", "모둠해물짬뽕탕", "모밀국수", "무채국", "무채국(들깨)", "무채미역국", "무채조갯살미역국", "미소된장국", "미역국", "미역냉국", "민물매운탕", "바지락시금치된장국", "바지락칼국수", "배추국", "배추된장국", "버섯들깨감자국", "복국(지리)", "복국(지리)/와사비간장", "부대찌개", "북어국", "북어미역국", "북어해장국", "북엇국", "비빔국수", "비지찌개", "뼈해장국", "사골곰탕국", "사골국", "사골배추된장국", "사골시래기된장국", "사골우거지국", "사천탕수육 매콤한", "새우살계란탕", "새우살맑은계란탕", "새우젓돼지찌개", "선짓국", "설렁탕", "소고기국", "소고기들깨탕", "소고기떡국", "소고기무국", "소고기미역국", "소고기배추국", "소고기배추된장국", "소고기콩나물해장국", "소국거리달걀장조림", "소우거지된장국", "수제비김치국", "수제비된장국", "순대국", "순두부/연두부(양념)", "순두부계란", "순두부계란찜", "순두부국", "스지소곰탕", "스지소곰탕(곰탕분말)", "시금치된장국", "시래기(우거지)된장국", "시래기국", "시래기된장국", "시래깃국", "쑥국", "아욱굴된장국", "알곤탕", "야채비빔국수", "양배추국", "어묵국", "어묵냉국", "어묵탕", "얼갈이된장국", "얼큰유부국", "열무된장국", "오이냉국", "오이미역냉국", "오징어국", "오징어무국", "오징어어묵국", "유부장국", "육개장", "일본식미소된장국", "잔치국수", "재첩국", "조개국", "조개국 (바지락국/백합국)", "조개살미역국", "조갯살미역국", "중국식게살수프", "짬뽕", "짬뽕탕", "차돌된장찌개", "참치김치찌개", "참치매운탕", "참치미역국", "청국장", "초계탕", "추어탕", "칠리탕수육", "칠리탕수육 +만두+후르츠칵텔", "콩국수", "콩나물김치국", "콩나물냉국", "콩나물선지해장국", "탕국", "탕국(소고기,조갯살)", "탕수/깐풍만두", "탕수만두", "탕수육", "탕수육 (매실)", "탕수육/소스", "탕수육오렌지", "태국식·해물짬뽕탕", "토란국", "특수해장국", "특식콩국", "파계란국", "파래굴국", "팽이버섯유부국", "표고미역국", "해물누룽지탕", "해물무국", "해물순두부찌개", "해물짬뽕탕", "호박된장국", "호박두부된장국", "홍합국", "홍합살미역국", "황태국", "황태해장국"], "사이드": ["구운김(전장김 잘라서)", "구운전장김", "군만두", "궁중떡볶이", "김날치알밥", "김밥", "김참치치즈밥", "김치전", "김치죽", "깐풍만두", "꿀떡", "냉면", "냉면초계", "단호박스프", "단호박죽", "닭가슴살야채볶음밥", "닭떡볶이", "닭야채죽", "돈불전지+떡국떡+바베큐소스", "돈육잡채", "동그랑땡", "동그랑땡낙지완스", "동그랑땡난자완스", "동그랑땡전", "돼지국밥", "들깨죽", "떡볶이", "떡볶이(메추리알)", "만두강정", "만두튀김", "만두튀김/군만두", "매운볶음우동", "메란어묵떡볶이", "메밀묵무침", "메밀전병", "메추리알떡볶이", "메추리알어묵떡볶이", "면", "면·밥·일품·소스", "모둠해물야채전", "물만두", "미니찐빵", "미트볼떡볶이", "미트볼토마토스파게티", "바지락죽", "밥", "볶음우동", "볶음우동해물볶음우동 해물우동볶음", "볼로네제스파게티", "분홍소세지전", "비빔당면", "비빔당면(남은재료모아서)", "비빔쫄면", "사각햄전", "새우카레볶음밥", "소고기궁중떡볶이", "소고기야채볶음밥", "소고기야채죽", "소세지전", "수정과", "수제식혜", "순대만두강정", "순대볶음", "순대볶음(부찬)", "순대야채볶음", "순대야채볶음(부찬)", "스모크햄전", "스파게티", "스프", "야채어묵잡채", "야채쫄면", "약밥", "양송이스프", "양장피잡채", "어묵떡볶이", "어묵잡채", "오색전", "음료", "잡곡밥(+흰밥)", "잡채", "전 부침", "죽", "죽순볶음", "짜장", "짜장(민찌조금)", "짜장덮밥소스", "짜장떡볶이", "쫄면", "쫄면무침", "쫄면야채무침", "참치김치볶음밥", "치킨마요덮밥", "칡냉면", "카레", "콩나물/당면", "콩나물당면무침", "콩나물잡채", "크림스프", "태국식볶음밥", "토마토불고기덮밥", "토마토스파게티", "토마토파스타", "토마토푸실리파스타", "토마토해물스파게티", "튀김만두", "팽이버섯야채전", "푸실리파스타", "푸실리파스타(토마토소스)", "해물동그랑땡", "해물동그랑땡전", "해물모둠야채전", "해물스파게티", "해물오일스파게티", "해물우동볶음", "햄에그볶음밥", "흑임자찹쌀죽"], "샐러드": ["가스파쵸", "감자/단호박 샐러드", "감자계란샐러드", "감자맛살마요샐러드", "감자야채마요샐러드", "과일샐러드", "궁채샐러드", "궁채야채샐러드", "그릭샐러드", "나물·무침·샐러드", "냉우동샐러드", "단호박사과샐러드", "단호박샐러드", "당근샐러드", "돈가스샐러드", "돈안심샐러드", "두부샐러드", "마요콘맛살야채샐러드", "마카로니마요샐러드", "마카로니샐러드", "마카로니콘샐러드", "맛살오이샐러드", "망고샐러드", "멕시칸샐러드", "미나리문어샐러드", "브로콜리맛살샐러드", "빈스샐러드", "사과/단호박 샐러드", "사과치커리샐러드", "샐러드", "샐러드게맛살", "샐러드그린", "샐러드닭가슴살", "샐러드돈안심", "샐러드망고", "샐러드미나리문어", "샐러드사과치커리", "샐러드양배추", "샐러드참치", "샐러드채소", "샐러드토마토", "세발겨자채샐러드", "세발나물샐러드", "세발나물유자청샐러드", "세발유자청샐러드", "세발적근대샐러드", "세발적근대샐러드(유자청)", "세발청경채샐러드", "순살치킨(강정)샐러드", "순살치킨마요샐러드", "순살치킨샐러드", "시금치유자청샐러드", "시저샐러드", "양배추샐러드", "양상추사과샐러드", "양상추샐러드", "양파샐러드", "연두부샐러드", "오리엔탈치킨샐러드", "요리초샐러드", "적근대시금치샐러드", "참나물(시금치)유자청샐러드", "참나물시금치샐러드", "참나물오리엔탈샐러드", "참치계란야채샐러드", "천사채샐러드", "청경채오리엔탈샐러드", "청경채유자청샐러드", "치킨샐러드", "케이준샐러드", "케이준치킨샐러드", "콘마요샐러드", "콘마요야채샐러드", "콘마요채샐러드", "콘맛살야채마요샐러드", "파스타샐러드", "햄감자마요샐러드"]};
+var SLOTS=[['주찬',1],['부찬',1],['반찬',3],['국·찌개',1],['사이드',1],['샐러드',1]];
+var cur={};var selKey=null;
+var SEASON_BAD={1:['오이','수박','참외','냉국','콩국수'],2:['오이','수박','참외','냉국','콩국수'],3:['수박','참외','냉국'],4:[],5:[],6:['굴','과메기'],7:['굴','과메기','매생이'],8:['굴','과메기','매생이'],9:[],10:[],11:['수박','참외','냉국'],12:['오이','수박','참외','냉국','콩국수']};
+function pick(a,cat){if(cat==='부찬'){var f=a.filter(function(n){return !/나물|무침|장아찌|김치$|멸치볶음/.test(n);});if(f.length)a=f;}var m=new Date().getMonth()+1,bad=SEASON_BAD[m]||[];var pool=a;
+ if(document.getElementById('season')&&document.getElementById('season').checked){var f=a.filter(function(n){return !bad.some(function(b){return n.indexOf(b)>-1;});});if(f.length)pool=f;}
+ return pool[Math.floor(Math.random()*pool.length)];}
+function render(){
+ var el=document.getElementById('slots');el.innerHTML='<h2>오늘 메뉴</h2>';
+ SLOTS.forEach(function(s){var row=document.createElement('div');row.innerHTML='<b>'+s[0]+' '+s[1]+'개</b> ';
+  var plus=document.createElement('button');plus.textContent='+ 늘리기';plus.onclick=function(){s[1]++;render();};
+  var minus=document.createElement('button');minus.textContent='- 줄이기';minus.className='sub';minus.onclick=function(){if(s[1]>0)s[1]--;render();};
+  row.appendChild(plus);row.appendChild(minus);el.appendChild(row);});
+ SLOTS.forEach(function(s){
+  for(var i=0;i<s[1];i++){
+   var key=s[0]+i, div=document.createElement('div');div.className='slot'+(selKey===key?' sel':'');
+   div.innerHTML='<b>'+s[0]+(s[1]>1?' '+(i+1):'')+'</b><div class="name">'+(cur[key]||'아직 안 골랐어요')+'</div>';
+   var sel=document.createElement('select');sel.innerHTML='<option value="">메뉴 고르기</option>'+DATA[s[0]].map(function(n){return '<option>'+n+'</option>';}).join('');
+   sel.value=cur[key]||'';sel.onchange=(function(k){return function(){cur[k]=this.value;render();};})(key);
+   var btn=document.createElement('button');btn.textContent='다른 메뉴';btn.onclick=(function(k,cat){return function(){cur[k]=pick(DATA[cat],cat);render();};})(key,s[0]);
+   div.appendChild(sel);div.appendChild(btn);
+   var up=document.createElement('button');up.textContent='↑ 이동';up.className='sub';
+   up.onclick=(function(k){return function(){var keys=[];SLOTS.forEach(function(x){for(var j=0;j<x[1];j++)keys.push(x[0]+j);});var i=keys.indexOf(k);if(i>0){var t=cur[keys[i-1]];cur[keys[i-1]]=cur[k];cur[k]=t;render();}};})(key);
+   var dn=document.createElement('button');dn.textContent='↓ 이동';dn.className='sub';
+   dn.onclick=(function(k){return function(){var keys=[];SLOTS.forEach(function(x){for(var j=0;j<x[1];j++)keys.push(x[0]+j);});var i=keys.indexOf(k);if(i<keys.length-1){var t=cur[keys[i+1]];cur[keys[i+1]]=cur[k];cur[k]=t;render();}};})(key);
+   div.appendChild(up);div.appendChild(dn);
+   el.appendChild(div);
+  }
+ });
+ check(); work();
+}
+var SEASON={'닭볶음탕':'고춧가루·고추장·간장·설탕·다진마늘·맛술·후추·물엿','제육':'고추장·고춧가루·간장·설탕·다진마늘·참기름','불고기':'간장·설탕·다진마늘·참기름·후추·배즙','김치찌개':'고춧가루·다진마늘·국간장·설탕','된장국':'된장·다진마늘·국간장','잡채':'간장·설탕·참기름·다진마늘·깨','기본':'간장·설탕·다진마늘·참기름·소금·후추'};
+var VEG={'카레':[['감자',8,'kg'],['양파',6,'kg'],['당근',4,'kg']],
+'튀김':[],
+'조림':[['양파',4,'kg'],['대파',2,'kg'],['마늘',1,'kg']],
+'무침':[['무',6,'kg'],['양파',3,'kg'],['대파',2,'kg']],
+'볶음':[['양파',5,'kg'],['당근',3,'kg'],['대파',2,'kg'],['양배추',4,'kg']],
+'국':[['대파',2,'kg'],['양파',3,'kg']],
+'찌개':[['양파',4,'kg'],['대파',2,'kg'],['애호박',3,'kg']],
+'샐러드':[['양상추',5,'kg'],['양배추',4,'kg'],['당근',2,'kg']],
+'나물':[['시금치',5,'kg'],['당근',2,'kg']],
+'닭볶음탕':[['감자',8,'kg'],['양파',5,'kg'],['당근',3,'kg'],['대파',2,'kg'],['청양고추',0.5,'kg']],
+'제육':[['양파',6,'kg'],['대파',3,'kg'],['양배추',5,'kg']],
+'불고기':[['양파',6,'kg'],['대파',3,'kg'],['당근',2,'kg'],['버섯',3,'kg']],
+'김치찌개':[['김치',10,'kg'],['양파',4,'kg'],['대파',2,'kg'],['두부',5,'모']],
+'된장국':[['애호박',4,'kg'],['양파',4,'kg'],['대파',2,'kg'],['두부',5,'모']],
+'잡채':[['양파',5,'kg'],['당근',3,'kg'],['시금치',4,'kg'],['버섯',3,'kg']],
+'기본':[['양파',4,'kg'],['대파',2,'kg'],['당근',2,'kg'],['양배추',4,'kg']]};
+function saveVeg(el){var ov=JSON.parse(localStorage.getItem('vegOverride')||'{}');ov[el.dataset.menu+'|'+el.dataset.veg]=el.value;localStorage.setItem('vegOverride',JSON.stringify(ov));work();}
+function work(){
+ var people=Number(document.getElementById('people').value||400), names=Object.values(cur).filter(Boolean);
+ var html=names.map(function(n){
+  var key=Object.keys(VEG).find(function(k){return n.indexOf(k)>-1;})||'기본';
+  var rows=VEG[key].length?VEG[key].map(function(v){var ov=JSON.parse(localStorage.getItem('vegOverride')||'{}');var val=ov[n+'|'+v[0]]!=null?ov[n+'|'+v[0]]:(v[1]*people/100).toFixed(1);return v[0]+' <input type="number" step="0.1" value="'+val+'" data-menu="'+n+'" data-veg="'+v[0]+'" onchange="saveVeg(this)" style="width:70px;padding:4px">'+v[2];}).join(' · '):'야채 작업 없음';
+  return '<p><b>'+n+'</b><br>야채: '+rows+'<br>공산품·양념 참고: '+SEASON[key]+'<br>작업 과정: 전처리 → 양념 준비 → 조리 → 간 보기 → 배식 온도 유지</p>';
+ }).join('');
+ var totals={},seas={};
+ names.forEach(function(n){var key=Object.keys(VEG).find(function(k){return n.indexOf(k)>-1;})||'기본';
+  VEG[key].forEach(function(v){var t=v[0]+'('+v[2]+')';var ov=JSON.parse(localStorage.getItem('vegOverride')||'{}');var amt=ov[n+'|'+v[0]]!=null?Number(ov[n+'|'+v[0]])||0:v[1]*people/100;totals[t]=(totals[t]||0)+amt;});
+  SEASON[key].split('·').forEach(function(x){seas[x]=1;});});
+ var orderText=Object.keys(totals).sort().map(function(k){return k+': '+totals[k].toFixed(1);}).join('\n')+'\n양념·공산품: '+Object.keys(seas).join('·');
+ window._orderText=orderText;
+ document.getElementById('order').innerHTML='<pre style="white-space:pre-wrap">'+orderText+'</pre>';
+ var helpers=Number((document.getElementById('helpers')||{}).value||4);document.getElementById('guide').innerHTML='<p><b>7:00</b> 나: 오늘 메뉴·인원 확인, 주재료 해동·주문 확인</p><p><b>7:30</b> 이모 '+helpers+'명: 야채 씻기·썰기 시작, 1인당 약 '+Math.round(100/helpers)+'%씩 나눠 맡기 (위 작업량대로)</p><p><b>8:30</b> 나: 국·찌개 먼저 올리기, 주찬 양념·조리 시작</p><p><b>9:30</b> 이모: 반찬·샐러드 마무리, 배식 준비</p><p><b>10:00</b> 나: 간 보기·온도 확인, 부찬 마무리</p><p><b>10:30</b> 배식 시작</p><p>오늘 메뉴: '+names.join(', ')+'</p>';
+ document.getElementById('work').innerHTML=html||'<p>메뉴를 고르면 야채량이 나옵니다. 100인분 기준을 인원수로 환산합니다.</p>';
+}
+function check(){
+ var names=Object.values(cur).filter(Boolean), warns=[];
+ var keys=['닭','돼지','소고기','오징어','새우','두부','계란','김치','멸치','고등어','갈치'];
+ keys.forEach(function(k){var n=names.filter(function(x){return x.indexOf(k)>-1;}).length;if(n>1)warns.push(k+' 재료가 '+n+'개 메뉴에 겹칩니다.');});
+ var total=SLOTS.reduce(function(a,s){return a+s[1];},0);if(names.length<total)warns.push('아직 '+(total-names.length)+'칸이 비었습니다.');
+ document.getElementById('check').innerHTML=warns.length?warns.map(function(w){return '<p class="warn">⚠ '+w+'</p>';}).join(''):'<p>겹치는 재료 없이 구성됐습니다.</p>';
+}
+document.getElementById('auto').onclick=function(){SLOTS.forEach(function(s){for(var i=0;i<s[1];i++)cur[s[0]+i]=pick(DATA[s[0]],s[0]);});render();};
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+document.getElementById('save').onclick=function(){var d=document.getElementById('date').value;localStorage.setItem('menuPlan:'+d,JSON.stringify({people:document.getElementById('people').value,cur:cur}));document.getElementById('msg').textContent=d+' 메뉴를 저장했습니다.';};
+document.getElementById('copy').onclick=function(){var text=document.getElementById('date').value+' '+document.getElementById('people').value+'명\n'+Object.keys(cur).map(function(k){return k.replace(/[0-9]/g,'')+': '+cur[k];}).join('\n');
+ if(navigator.share)navigator.share({title:'하루 메뉴',text:text});else navigator.clipboard.writeText(text).then(function(){alert('복사했습니다.');});};
+document.getElementById('orderCopy').onclick=function(){var t=window._orderText||'';if(navigator.share)navigator.share({title:'예상 주문표',text:t});else navigator.clipboard.writeText(t).then(function(){alert('복사했습니다.');});};
+document.getElementById('costBtn').onclick=function(){var a=Number(document.getElementById('costAmt').value||0),n=Number(document.getElementById('costPeople').value||1);document.getElementById('costOut').textContent=document.getElementById('costItem').value+' 1인당 '+Math.round(a/n).toLocaleString()+'원';};
+document.getElementById('recSave').onclick=function(){
+ var item=document.getElementById('recItem').value,rp=Number(document.getElementById('recPeople').value||1),amt=Number(document.getElementById('recAmt').value||0),unit=document.getElementById('recUnit').value;
+ var rec=JSON.parse(localStorage.getItem('vegRecord')||'{}');rec[item]={people:rp,amt:amt,unit:unit};localStorage.setItem('vegRecord',JSON.stringify(rec));
+ var now=Number(document.getElementById('people').value||400);
+ document.getElementById('recOut').textContent=item+': '+now+'명 기준 '+(amt*now/rp).toFixed(1)+unit+' (1인당 '+(amt/rp).toFixed(3)+unit+')';document.getElementById('recLoad').click();
+};
+document.getElementById('recLoad').onclick=function(){
+ var rec=JSON.parse(localStorage.getItem('vegRecord')||'{}'),now=Number(document.getElementById('people').value||400);
+ document.getElementById('recList').innerHTML=Object.keys(rec).map(function(k){var r=rec[k];return '<p>'+k+': '+now+'명 기준 '+(r.amt*now/r.people).toFixed(1)+r.unit+'</p>';}).join('')||'<p>저장된 기록이 없습니다.</p>';
+};
+document.getElementById('loadKitchen').onclick=function(){
+ try{var db=JSON.parse(localStorage.getItem('cafeteria_2027_pro_db')||'{}');
+  var recipes=db.recipes||[];var names=recipes.map(function(r){return r.name||r.title;}).filter(Boolean);
+  alert(names.length?('주방관리 메뉴 '+names.length+'개를 불러왔습니다.'):'주방관리 메뉴를 찾지 못했습니다. 같은 주소에서 주방관리를 먼저 열어 주세요.');
+ }catch(e){alert('불러오지 못했습니다.');}
+};
+document.getElementById('guideMemo').value=localStorage.getItem('guideMemo')||'';
+document.getElementById('guideSave').onclick=function(){localStorage.setItem('guideMemo',document.getElementById('guideMemo').value);alert('저장했습니다.');};
+var allMenus=[];Object.keys(DATA).forEach(function(k){allMenus=allMenus.concat(DATA[k]);});allMenus.sort();
+document.getElementById('menuScroll').innerHTML=allMenus.map(function(n){return '<div style="padding:4px;cursor:pointer" onclick="document.getElementById(\'recItem\').value=\''+n+'\';document.getElementById(\'costItem\').value=\''+n+'\';">'+n+'</div>';}).join('');
+document.getElementById('menuList').innerHTML=allMenus.map(function(n){return '<option value="'+n+'">';}).join('');
+var custom=JSON.parse(localStorage.getItem('customMenus')||'[]');
+custom.forEach(function(c){if(DATA[c.cat]&&DATA[c.cat].indexOf(c.name)<0)DATA[c.cat].push(c.name);});
+document.getElementById('addMenu').onclick=function(){
+ var name=document.getElementById('newMenu').value.trim(),cat=document.getElementById('newCat').value;
+ if(!name)return;custom.push({name:name,cat:cat});localStorage.setItem('customMenus',JSON.stringify(custom));
+ DATA[cat].push(name);alert(name+' 메뉴를 첨가했습니다.');render();
+};
+document.getElementById('delMenu').onclick=function(){
+ var name=document.getElementById('newMenu').value.trim();if(!name)return;
+ custom=custom.filter(function(c){return c.name!==name;});localStorage.setItem('customMenus',JSON.stringify(custom));
+ Object.keys(DATA).forEach(function(k){DATA[k]=DATA[k].filter(function(n){return n!==name;});});
+ alert(name+' 메뉴를 삭제했습니다.');render();
+};
+render();
+</script></body></html>

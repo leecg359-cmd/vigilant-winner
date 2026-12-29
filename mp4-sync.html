@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>MP4 영어회화 싱크 스튜디오 PRO v2.7 자막맞춤</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --border: #cbd5e1;
+    --video-ratio: 24vh;
+    --reader-font: 18px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #studio-sticky-top {
+    flex-shrink: 0;
+    z-index: 100;
+    background: #0f172a;
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.25);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .video-stage {
+    position: relative;
+    width: 100%;
+    height: var(--video-ratio);
+    min-height: 130px;
+    max-height: 26vh;
+    background: #020617;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  #mp4-player {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #020617;
+  }
+
+  .video-live-sub {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    background: rgba(2, 6, 23, 0.86);
+    color: #f8fafc;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid rgba(255,255,255,0.18);
+    display: none;
+  }
+  .video-live-sub.show { display: block; }
+
+  .video-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    text-align: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+  .video-placeholder.hidden { display: none; }
+
+  .mini-tool-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 5px 8px;
+    background: #1e293b;
+    border-top: 1px solid #334155;
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .tool-cluster {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .mbtn {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mbtn.primary { background: #16a34a; border-color: #22c55e; }
+  .mbtn.danger { background: #dc2626; border-color: #ef4444; }
+  .mbtn.active { background: #2563eb; border-color: #60a5fa; }
+  .mbtn.save { background: #0284c7; border-color: #38bdf8; }
+
+  .sync-pill {
+    font-size: 0.72rem;
+    color: #93c5fd;
+    background: #0f172a;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .main-wrap {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 8px 10px 0 10px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+  .ptab {
+    flex: 1;
+    padding: 7px 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.83rem;
+    cursor: pointer;
+  }
+  .ptab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+  .view.active {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #view-sync.active {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .sync-card-shell {
+    flex: 1;
+    min-height: 0;
+    background: var(--card);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px 12px 0 0;
+    padding: 8px 10px 0 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+  }
+
+  .conv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding-bottom: 7px;
+    border-bottom: 1px solid #e2e8f0;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* 독립 스크롤 컨테이너 */
+  #script-scroll-viewport {
+    flex: 1;
+    min-height: 0;
+    height: 52dvh;
+    max-height: 52dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 2px 260px 2px;
+    position: relative;
+  }
+
+  #script-list {
+    will-change: transform;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+  }
+
+  .tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .tag-idiom { background: #fef08a; color: #713f12; }
+  .tag-chunk { background: #dbeafe; color: #1e3a8a; }
+  .tag-collo { background: #dcfce7; color: #14532d; }
+
+  .line-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    border: 2px solid transparent;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 6px;
+    background: #fff;
+  }
+  .line-card.active-sync {
+    background: #eff6ff;
+    border-color: #2563eb;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.22);
+  }
+  .line-card.past-line {
+    opacity: 0.65;
+  }
+
+  .line-left-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    min-width: 52px;
+    padding-top: 2px;
+  }
+
+  .time-badge {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+  }
+  .line-card.active-sync .time-badge {
+    background: #2563eb;
+  }
+
+  .line-body-col {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .en-line {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: var(--reader-font);
+    font-weight: 600;
+    line-height: 1.5;
+    color: #0f172a;
+    word-break: keep-all;
+  }
+
+  .ko-line {
+    font-size: calc(var(--reader-font) * 0.84);
+    color: #475569;
+    margin-top: 3px;
+    line-height: 1.45;
+    cursor: pointer;
+  }
+  .ko-line.blind .ko-txt { filter: blur(5px); opacity: 0.35; }
+
+  .line-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .lbtn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lbtn.pinned {
+    background: #fef08a;
+    border-color: #eab308;
+    color: #854d0e;
+  }
+
+  .conv-idiom {
+    background: #fef08a;
+    color: #111827;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 800;
+    border-bottom: 2px solid #eab308;
+  }
+  .conv-chunk {
+    background: #dbeafe;
+    color: #1e3a8a;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .conv-collo {
+    background: #dcfce7;
+    color: #14532d;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 800;
+  }
+  .word-tap {
+    cursor: pointer;
+    border-radius: 3px;
+    padding: 0 1px;
+  }
+  .word-tap:active { background: #bfdbfe; }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 0.92rem;
+    background: #fff;
+  }
+  textarea { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .row-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-secondary { background: #e2e8f0; color: #1e293b; }
+  .btn-export { background: #0f766e; color: #fff; }
+
+  #dict-toast {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 200;
+  }
+  #dict-toast a {
+    background: #22c55e;
+    color: #fff;
+    text-decoration: none;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 0.86rem;
+  }
+</style>
+</head>
+<body>
+
+<div id="studio-sticky-top">
+  <div class="video-stage" id="video-stage">
+    <video id="mp4-player" playsinline controls preload="metadata"></video>
+    <div class="video-live-sub" id="video-live-sub"></div>
+    <div class="video-placeholder" id="video-placeholder">
+      <div>🎬 <strong>MP4 영상 & 자막 불러오기</strong> · <span id="top-pick-hint" style="color:#93c5fd;">한 줄씩 자동 싱크 스크롤 · v2.2 수정본</span></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center; align-items:center;">
+        <button type="button" class="mbtn primary" id="btn-pick-file-top">📄 MP4 파일 선택</button>
+        <label class="mbtn" style="cursor:pointer; margin:0;">
+          📝 SRT/TXT 자막
+          <input type="file" id="srt-file-input-top" accept="*/*" style="width:1px;height:1px;opacity:0.01;position:absolute;">
+        </label>
+      </div>
+      <input type="file" id="mp4-file-input" style="position:fixed;left:-9999px;opacity:0;">
+      <input type="file" id="mp4-folder-input-top" webkitdirectory directory multiple style="position:fixed;left:-9999px;opacity:0;">
+    </div>
+  </div>
+
+  <div class="mini-tool-bar" id="mini-tool-bar">
+    <div class="tool-cluster">
+      <button type="button" class="mbtn primary" id="btn-sync-play">▶ 싱크재생</button>
+      <button type="button" class="mbtn danger" id="btn-sync-stop">⏹</button>
+      <button type="button" class="mbtn active" id="btn-auto-follow">📜싱크ON</button>
+      <label class="mbtn" style="cursor:pointer; margin:0; background:#16a34a; border-color:#22c55e; color:#fff;" title="SRT/TXT 자막 파일 선택">📝자막<input type="file" id="srt-file-input-bar" accept="*/*" style="display:none;"></label>
+      <button type="button" class="mbtn" id="btn-rate-cycle">1.0x</button><button type="button" class="mbtn" id="btn-offset-minus">자막-1초</button><span class="sync-pill" id="offset-indicator">0초</span><button type="button" class="mbtn" id="btn-offset-plus">자막+1초</button>
+    </div>
+    <div class="tool-cluster">
+      <span class="sync-pill" id="sync-indicator">0/0 · 00:00</span>
+      <button type="button" class="mbtn" id="btn-font-dn">가-</button>
+      <button type="button" class="mbtn" id="btn-font-up">가+</button>
+      <button type="button" class="mbtn primary" id="btn-pick-file-bar" title="MP4 파일 1개 선택">📄MP4</button>
+      <input type="file" id="mp4-file-input-bar" accept="*/*" style="position:fixed;left:-9999px;opacity:0;">
+      <button type="button" class="mbtn save" id="btn-quick-save-txt">💾 TXT</button>
+    </div>
+  </div>
+</div>
+
+<div class="main-wrap">
+  <div class="panel-tabs">
+    <button type="button" class="ptab active" data-view="sync">1. 한 줄 싱크 회화</button>
+    <button type="button" class="ptab" data-view="import">2. MP4·SRT/대본 입력</button>
+    <button type="button" class="ptab" data-view="notes">3. 강조 표현·TXT 내보내기</button>
+  </div>
+
+  <div id="view-sync" class="view active">
+    <div class="card" id="quick-folder-drawer" style="display:none; background:#eff6ff; border-color:#93c5fd; flex-shrink:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <span id="quick-folder-status" style="font-size:0.82rem; font-weight:800; color:#1e3a8a;">안내</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button type="button" class="mbtn primary" id="btn-manual-video-play" style="display:none;">▶ 영상 재생</button>
+          <button type="button" class="lbtn" id="btn-close-folder-drawer">닫기 ✕</button>
+        </div>
+      </div>
+      <div id="quick-folder-list" style="display:flex; flex-direction:column; gap:5px; max-height:140px; overflow-y:auto;"></div>
+    </div>
+
+    <div class="sync-card-shell">
+      <div class="conv-legend">
+        <span class="tag tag-idiom">관용구</span>
+        <span class="tag tag-chunk">구어체</span>
+        <span class="tag tag-collo">핵심연어</span>
+        <button type="button" class="lbtn" id="btn-toggle-ko-blind">👀 해석가리기</button>
+        <button type="button" class="lbtn" id="btn-toggle-live-sub">💬 영상자막ON</button>
+        <button type="button" class="lbtn" id="btn-toggle-tts-fallback">🔊 TTS</button>
+      </div>
+      <div id="script-scroll-viewport">
+        <div id="script-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-import" class="view">
+    <div class="card">
+      <div style="font-weight:800; margin-bottom:6px;">🎬 ① MP4 영상 파일 선택</div>
+      <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:10px; margin-bottom:8px;">
+        <input type="file" id="mp4-direct-native-input" accept="*/*" style="width:100%; background:#fff; padding:8px; border-radius:6px; border:1px solid #94a3b8; font-size:0.9rem;">
+      </div>
+      <div class="row-btns" style="margin-top:0; margin-bottom:8px;">
+        <button type="button" class="btn btn-primary" id="btn-pick-file-2">📄 탐색기로 MP4 열기</button>
+        <button type="button" class="btn btn-secondary" id="btn-pick-folder-2">📁 폴더 통째로 열기 (PC)</button>
+      </div>
+      <input type="file" id="mp4-file-input-2" style="position:fixed;left:-9999px;opacity:0;">
+      <input type="file" id="mp4-folder-input" webkitdirectory directory multiple style="position:fixed;left:-9999px;opacity:0;">
+      <div id="folder-picker-status" style="font-size:0.82rem; color:#0f766e; font-weight:800; margin-bottom:4px;"></div>
+      <div id="folder-video-list" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800; margin-bottom:6px;">📝 ② SRT · TXT 자막 파일 열기 (자동 한 줄 분할)</div>
+      <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:10px; margin-bottom:8px;">
+        <div style="font-size:0.8rem; font-weight:800; color:#166534; margin-bottom:6px;">아래 버튼으로 .srt 또는 .txt 자막 파일을 선택하세요:</div>
+        <input type="file" id="srt-direct-native-input" accept="*/*" style="width:100%; background:#fff; padding:8px; border-radius:6px; border:1px solid #94a3b8; font-size:0.9rem;">
+      </div>
+      <div id="srt-status-msg" style="font-size:0.82rem; color:#0f766e; font-weight:800; margin-bottom:6px;"></div>
+      <textarea id="raw-script-input" placeholder="SRT 파일 내용이 여기에 자동으로 채워집니다. 긴 블록도 한 줄씩 짧은 문장으로 자동 분할됩니다."></textarea>
+      <div class="row-btns">
+        <button type="button" class="btn btn-primary" id="btn-apply-script">⚡ 한 줄 싱크 적용</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          📂 SRT/TXT 파일 불러오기
+          <input type="file" id="srt-file-input" accept="*/*" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-notes" class="view">
+    <div class="card">
+      <div style="font-weight:800; margin-bottom:6px;">⭐ 회화 핵심 표현 노트 & TXT 저장</div>
+      <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">
+        문장별 <strong>[★]</strong>을 누르거나 자동 추출된 구어체 표현을 모아서 <strong>.txt</strong> 파일로 저장할 수 있습니다.
+      </div>
+      <div class="row-btns">
+        <button type="button" class="btn btn-export" id="btn-download-txt">💾 회화 학습노트 TXT 다운로드</button>
+        <button type="button" class="btn btn-secondary" id="btn-copy-txt">📋 클립보드 복사</button>
+      </div>
+      <textarea id="txt-preview-box" style="margin-top:10px; min-height:260px;" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<div id="dict-toast">
+  <span id="dict-word">단어</span>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <a id="dict-naver" href="#" target="_blank" rel="noopener noreferrer">네이버 영한 ↗</a>
+    <button type="button" id="dict-close" style="background:none;border:none;color:#94a3b8;font-size:1.2rem;cursor:pointer;">✕</button>
+  </div>
+</div>
+
+<script>
+const SAMPLE_LINES = [
+  { start: 0,  end: 4,  speaker: 'A', en: "Hey, do you have a minute to catch up?", ko: "야, 잠깐 얘기 좀 할 시간 있어?" },
+  { start: 4,  end: 8,  speaker: 'B', en: "Sure, what's going on? You sound a bit worried.", ko: "물론이지, 무슨 일이야? 좀 걱정스러워 보이네." },
+  { start: 8,  end: 13, speaker: 'A', en: "I'm thinking about cutting back on screen time after dinner.", ko: "저녁 먹고 나서 화면 보는 시간을 좀 줄여볼까 생각 중이야." },
+  { start: 13, end: 18, speaker: 'B', en: "That makes sense. It's easy to get carried away.", ko: "일리가 있네. 금방 푹 빠지게 되잖아." },
+  { start: 18, end: 23, speaker: 'A', en: "At the end of the day, I just want to sleep better.", ko: "결국엔 잠을 더 잘 자고 싶어서 그래." },
+  { start: 23, end: 28, speaker: 'B', en: "Count me in. Let's give it a shot tonight.", ko: "나도 낄게. 오늘 밤에 한번 해보자." }
+];
+
+const IDIOM_PATTERNS = [
+  /\b(catch up|cut back on|get carried away|at the end of the day|count me in|give it a shot|figure out|hang out|make sense|run out of|take it easy|heads up)\b/gi
+];
+const CHUNK_PATTERNS = [
+  /\b(do you have a minute|what's going on|what's with|i'm thinking about|it's easy to|let's give it|would you mind|i was wondering)\b/gi
+];
+const COLLO_PATTERNS = [
+  /\b(a bit|sound a bit|sleep better|screen time|right now|no big deal|long face|change of tone|personal life|long line|sudden interest)\b/gi
+];
+
+let lines = JSON.parse(JSON.stringify(SAMPLE_LINES));
+let pinnedIndices = new Set();
+let autoFollow = true;
+let showLiveSub = true;
+let koBlind = false;
+let ttsFallback = false;
+let activeIdx = 0;
+let fontPx = 18;
+const RATES = [0.75, 0.85, 1.0, 1.15, 1.25];
+let rateIdx = 2;
+let userManualScrollPauseUntil = 0;
+let scrollAnimRaf = null;
+let autoOffsetPx = 0; // transform 방식 폴백용 오프셋
+
+const video = document.getElementById('mp4-player');
+const placeholder = document.getElementById('video-placeholder');
+const liveSubBox = document.getElementById('video-live-sub');
+const scrollViewport = document.getElementById('script-scroll-viewport');
+const scriptListEl = document.getElementById('script-list');
+let currentVideoBlobUrl = null;
+let pendingVideoFile = null;
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const r = String(s % 60).padStart(2, '0');
+  return `${m}:${r}`;
+}
+
+// 00:01:23,456 / 00:01:23.456 / 01:23.4 / 01:23 모든 형식 지원
+function parseTimeToSec(str) {
+  const clean = String(str || '').trim().replace(',', '.');
+  const parts = clean.split(':').map(p => parseFloat(p) || 0);
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
+}
+
+function highlightConversation(text) {
+  const marks = [];
+  let working = text;
+
+  function applyMark(regex, cls) {
+    working = working.replace(regex, (match) => {
+      const token = `@@MARK_${marks.length}@@`;
+      marks.push({ token, html: `<span class="${cls}">${escapeHtml(match)}</span>` });
+      return token;
+    });
+  }
+
+  IDIOM_PATTERNS.forEach(rx => applyMark(rx, 'conv-idiom'));
+  CHUNK_PATTERNS.forEach(rx => applyMark(rx, 'conv-chunk'));
+  COLLO_PATTERNS.forEach(rx => applyMark(rx, 'conv-collo'));
+
+  let html = escapeHtml(working).replace(/\b([A-Za-z][A-Za-z'-]*)\b/g, '<span class="word-tap" data-w="$1">$1</span>');
+  marks.forEach(m => {
+    html = html.replace(m.token, m.html);
+  });
+  return html;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateLiveSubOverlay(idx) {
+  if (!liveSubBox) return;
+  if (!showLiveSub || !video.src || idx < 0 || idx >= lines.length) {
+    liveSubBox.classList.remove('show');
+    return;
+  }
+  const cur = lines[idx];
+  const txt = cur.ko ? `${cur.en}  ·  ${cur.ko}` : cur.en;
+  liveSubBox.textContent = txt;
+  liveSubBox.classList.add('show');
+}
+
+function renderLines() {
+  const box = document.getElementById('script-list');
+  box.innerHTML = '';
+  autoOffsetPx = 0;
+  box.style.transform = 'translateY(0px)';
+
+  lines.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'line-card' + (idx === activeIdx ? ' active-sync' : '') + (idx < activeIdx ? ' past-line' : '');
+    card.dataset.idx = idx;
+
+    card.innerHTML = `
+      <div class="line-left-col">
+        <span class="time-badge" data-seek="${item.start}">${fmtTime(item.start)}</span>
+      </div>
+      <div class="line-body-col">
+        <div class="en-line">${highlightConversation(item.en)}</div>
+        ${item.ko ? `<div class="ko-line ${koBlind ? 'blind' : ''}"><span class="ko-txt">${escapeHtml(item.ko)}</span></div>` : ''}
+      </div>
+      <div class="line-right-col">
+        <button type="button" class="lbtn" data-speak="${idx}" title="발음 듣기">🔊</button>
+        <button type="button" class="lbtn ${pinnedIndices.has(idx) ? 'pinned' : ''}" data-pin="${idx}" title="핵심 문장 저장">★</button>
+      </div>
+    `;
+    box.appendChild(card);
+  });
+
+  updateSyncIndicator();
+  updateLiveSubOverlay(activeIdx);
+  buildExportText();
+}
+
+function updateSyncIndicator() {
+  const el = document.getElementById('sync-indicator');
+  const t = video && !isNaN(video.currentTime) ? fmtTime(video.currentTime) : '00:00';
+  el.textContent = `${Math.min(activeIdx + 1, lines.length)}/${lines.length} · ${t}`;
+}
+
+// ★ 3중 강제 스크롤: 1) scrollTop 2) scrollIntoView 3) scrollTop 잠금 환경에서도 작동하는 transform 이동
+function scrollLineIntoViewport(targetEl, instant = false) {
+  if (!targetEl || !scrollViewport) return;
+  if (autoOffsetPx !== 0) { scriptListEl.style.transform = 'translateY(0px)'; autoOffsetPx = 0; }
+  const vpRect = scrollViewport.getBoundingClientRect();
+  const elRect = targetEl.getBoundingClientRect();
+  // 활성 줄이 이미 잘 보이면 움직이지 않음 (차르륵 방지)
+  if (!instant && elRect.top >= vpRect.top + 10 && elRect.bottom <= vpRect.bottom - 60) return;
+  const dest = scrollViewport.scrollTop + (elRect.top - vpRect.top) - Math.max(10, scrollViewport.clientHeight * 0.25);
+  const maxScroll = Math.max(0, scrollViewport.scrollHeight - scrollViewport.clientHeight);
+  const clamped = Math.max(0, Math.min(dest, maxScroll));
+  if (Math.abs(clamped - scrollViewport.scrollTop) < 2) return;
+  try { scrollViewport.scrollTo({ top: clamped, behavior: instant ? 'auto' : 'smooth' }); }
+  catch (e) { scrollViewport.scrollTop = clamped; }
+}
+
+function setActiveLine(idx, scrollNow = true, instant = false) {
+  if (idx < 0 || idx >= lines.length) return;
+  activeIdx = idx;
+  const cards = document.querySelectorAll('.line-card');
+  cards.forEach((el, i) => {
+    el.classList.toggle('active-sync', i === idx);
+    el.classList.toggle('past-line', i < idx);
+  });
+  updateSyncIndicator();
+  updateLiveSubOverlay(idx);
+
+  if (scrollNow && autoFollow && Date.now() > userManualScrollPauseUntil) {
+    const target = cards[idx] || document.querySelector(`.line-card[data-idx="${idx}"]`);
+    scrollLineIntoViewport(target, instant);
+  }
+}
+
+scrollViewport.addEventListener('touchstart', () => {
+  userManualScrollPauseUntil = 0;
+  if (autoOffsetPx !== 0) {
+    scriptListEl.style.transition = 'none';
+    scriptListEl.style.transform = 'translateY(0px)';
+    autoOffsetPx = 0;
+  }
+}, { passive: true });
+
+scrollViewport.addEventListener('wheel', () => {
+  userManualScrollPauseUntil = 0;
+  if (autoOffsetPx !== 0) {
+    scriptListEl.style.transition = 'none';
+    scriptListEl.style.transform = 'translateY(0px)';
+    autoOffsetPx = 0;
+  }
+}, { passive: true });
+
+function speakLine(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = RATES[rateIdx];
+  window.speechSynthesis.speak(u);
+}
+
+function buildExportText() {
+  const header = [
+    '========================================',
+    'MP4 영어회화 싱크 학습노트 (한 줄 정리)',
+    `생성일: ${new Date().toLocaleString('ko-KR')}`,
+    '========================================',
+    ''
+  ].join('\n');
+
+  const body = lines.map((l, i) => {
+    const mark = pinnedIndices.has(i) ? ' [★]' : '';
+    return [
+      `${i + 1}. [${fmtTime(l.start)}]${mark} ${l.en}`,
+      l.ko ? `   → ${l.ko}` : ''
+    ].filter(Boolean).join('\n');
+  }).join('\n');
+
+  const txt = header + body + '\n';
+  const box = document.getElementById('txt-preview-box');
+  if (box) box.value = txt;
+  return txt;
+}
+
+function downloadTxt() {
+  const content = buildExportText();
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `영어회화_싱크노트_${new Date().toISOString().slice(0,10)}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function showVideoNotice(msg, showManualPlay = false) {
+  const statusEl = document.getElementById('folder-picker-status');
+  const qStatus = document.getElementById('quick-folder-status');
+  const drawer = document.getElementById('quick-folder-drawer');
+  if (statusEl) statusEl.textContent = msg;
+  if (qStatus) qStatus.textContent = msg;
+  const pill = document.getElementById('sync-indicator');
+  if (pill && msg) pill.title = msg;
+  const manualBtn = document.getElementById('btn-manual-video-play');
+  if (manualBtn) manualBtn.style.display = showManualPlay ? 'inline-block' : 'none';
+  if (drawer && showManualPlay) drawer.style.display = 'block';
+}
+
+function handleVideoFile(file) {
+  if (!file) return;
+  pendingVideoFile = file;
+
+  if (currentVideoBlobUrl) {
+    try { URL.revokeObjectURL(currentVideoBlobUrl); } catch (e) {}
+    currentVideoBlobUrl = null;
+  }
+
+  let playableFile = file;
+  if (!file.type && /\.mp4$/i.test(file.name)) {
+    playableFile = new File([file], file.name, { type: 'video/mp4' });
+  }
+
+  const url = URL.createObjectURL(playableFile);
+  currentVideoBlobUrl = url;
+
+  video.pause();
+  video.removeAttribute('src');
+  video.src = url;
+  video.load();
+  placeholder.classList.add('hidden');
+  updateLiveSubOverlay(activeIdx);
+
+  showVideoNotice(`연결 중: ${file.name} (재생 시도 중...)`, false);
+
+  const playPromise = video.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise.then(() => {
+      showVideoNotice(`재생 중: ${file.name}`, false);
+    }).catch(() => {
+      showVideoNotice(`연결됨: ${file.name} · [▶ 영상 재생]을 눌러 시작하세요`, true);
+    });
+  }
+}
+
+function splitIntoCleanOneLiners(startSec, endSec, rawBlockText) {
+  const cleaned = rawBlockText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return [];
+
+  let segments = cleaned
+    .replace(/([.?!])\s+(?=[A-Z가-힣])/g, '$1\n')
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  const merged = [];
+  segments.forEach(seg => {
+    if (merged.length > 0 && seg.length <= 2) {
+      merged[merged.length - 1] += ' ' + seg;
+    } else {
+      merged.push(seg);
+    }
+  });
+
+  const finalSegments = [];
+  merged.forEach(seg => {
+    if (seg.length <= 75) {
+      finalSegments.push(seg);
+    } else {
+      const subParts = seg.split(/\s+(?=(?:What's|Why|How|When|Where|Who|It's|I'm|You're|Don't|Do|Is|Are)\b)/);
+      if (subParts.length > 1) {
+        subParts.forEach(p => { if (p.trim()) finalSegments.push(p.trim()); });
+      } else {
+        finalSegments.push(seg);
+      }
+    }
+  });
+
+  const dur = Math.max(1, endSec - startSec);
+  const step = dur / finalSegments.length;
+
+  return finalSegments.map((seg, i) => {
+    const sTime = startSec + step * i;
+    const eTime = startSec + step * (i + 1);
+    const hasKo = /[가-힣]/.test(seg);
+    const hasEn = /[A-Za-z]{2,}/.test(seg);
+
+    if (hasKo && hasEn) {
+      const enMatches = seg.match(/[A-Za-z][A-Za-z0-9\s',.?!-]*/g);
+      const enPart = enMatches ? enMatches.join(' / ').replace(/\s+/g, ' ').trim() : seg;
+      const koPart = seg.replace(/[A-Za-z][A-Za-z0-9\s',.?!-]*/g, ' ').replace(/\s+/g, ' ').trim();
+      return { start: sTime, end: eTime, speaker: 'SUB', en: enPart, ko: koPart };
+    }
+
+    return { start: sTime, end: eTime, speaker: 'SUB', en: seg, ko: '' };
+  });
+}
+
+// ★ SRT / VTT / [mm:ss] / 일반 대본 모두 지원
+function parseSrtOrScript(raw) {
+  let text = String(raw || '')
+    .replace(/^\uFEFF/, '')
+    .replace(/&gt;/gi, '>').replace(/&lt;/gi, '<').replace(/&amp;/gi, '&')
+    .replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+  if (!text) return [];
+
+  // SRT/VTT: 빈 줄이 없어도 타임코드 위치로 블록을 나눈다
+  const tcRx = /((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[,.]\d{1,3})?)\s*(?:-->|-)\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:[,.]\d{1,3})?)[^\n]*\n?/g;
+  const matches = [...text.matchAll(tcRx)];
+  if (matches.length) {
+    const parsed = [];
+    matches.forEach((m, i) => {
+      const start = parseTimeToSec(m[1]);
+      const end = parseTimeToSec(m[2]);
+      const bodyStart = m.index + m[0].length;
+      let bodyEnd = (i + 1 < matches.length) ? matches[i + 1].index : text.length;
+      let body = text.slice(bodyStart, bodyEnd)
+        .replace(/\s+\d+\s*$/, '')          // 다음 블록 번호 제거
+        .replace(/<[^>]+>/g, '')
+        .trim();
+      const bodyLines = body.split('\n').map(x => x.trim()).filter(Boolean)
+        .filter(x => !/^\d+$/.test(x)).filter(x => !/^-?\s*\d{1,2}:\d{2}(:\d{2})?$/.test(x)).map(x=>x.replace(/^-\s*\d{1,2}:\d{2}(:\d{2})?\s*/,'')).filter(Boolean);
+      if (!bodyLines.length) return;
+      if (bodyLines.length === 2 && /[A-Za-z]/.test(bodyLines[0]) && /[가-힣]/.test(bodyLines[1])) {
+        parsed.push({ start, end, speaker: 'SUB', en: bodyLines[0], ko: bodyLines[1] });
+      } else if (bodyLines.length === 2 && /[가-힣]/.test(bodyLines[0]) && /[A-Za-z]/.test(bodyLines[1])) {
+        parsed.push({ start, end, speaker: 'SUB', en: bodyLines[1], ko: bodyLines[0] });
+      } else {
+        const joined = bodyLines.join(' ');
+        const hasKo = /[가-힣]/.test(joined), hasEn = /[A-Za-z]{2,}/.test(joined);
+        if (false) {
+          parsed.push(...splitIntoCleanOneLiners(start, end, joined));
+        } else {
+          parsed.push({ start, end, speaker: 'SUB', en: joined, ko: '' });
+        }
+      }
+    });
+    parsed.sort((a, b) => a.start - b.start);
+    if (parsed.length) return parsed;
+  }
+
+  // 일반 텍스트 / [00:12] 대본
+  const rawLines = text.split('\n').map(x => x.trim()).filter(Boolean);
+  const hasAnyTime = rawLines.some(l => /^\[?\d{1,2}:\d{2}(?::\d{2})?\]?/.test(l));
+  const totalDur = (video && video.duration && isFinite(video.duration) && video.duration > 5)
+    ? video.duration : rawLines.length * 4;
+  const avgStep = Math.max(1.5, totalDur / Math.max(1, rawLines.length));
+  const out = [];
+  rawLines.forEach((clean, i) => {
+    const tm = clean.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*(?:([A-Za-z가-힣0-9]+):\s*)?(.*)$/);
+    const start = (hasAnyTime && tm) ? parseTimeToSec(tm[1]) : i * avgStep;
+    const speaker = (tm && tm[2]) ? tm[2] : 'SPK';
+    const rest = (hasAnyTime && tm) ? tm[3] : clean;
+    const parts = rest.split('|').map(x => (x || '').trim());
+    out.push({ start, end: start + avgStep, speaker, en: parts[0], ko: parts[1] || '' });
+  });
+  return out;
+}
+
+function loadSubtitleFile(file) {
+  if (!file) return;
+  const statusEl = document.getElementById('srt-status-msg');
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const content = ev.target.result || '';
+    document.getElementById('raw-script-input').value = content;
+    const parsed = parseSrtOrScript(content);
+    if (parsed.length) {
+      lines = parsed;
+      pinnedIndices.clear();
+      activeIdx = 0;
+      renderLines();
+      if (statusEl) statusEl.textContent = `✅ 한 줄 자막 적용 완료: ${file.name} (총 ${parsed.length}줄)`;
+      document.querySelector('.ptab[data-view="sync"]').click();
+      if (scrollViewport) scrollViewport.scrollTop = 0;
+      if (video.src) syncByVideoTime(true);
+    } else {
+      if (statusEl) statusEl.textContent = `⚠️ 자막 형식을 인식하지 못했습니다: ${file.name}`;
+      alert('자막 내용을 인식하지 못했습니다. [2. MP4·SRT/대본 입력] 탭에서 내용을 확인해 주세요.');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+async function pickSingleVideoSmart(fallbackInputId) {
+  if (window.showOpenFilePicker) {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        multiple: false,
+        types: [{
+          description: 'MP4 / 동영상 파일',
+          accept: { 'video/*': ['.mp4', '.m4v', '.mov', '.webm', '.mkv'] }
+        }]
+      });
+      if (handle) {
+        const file = await handle.getFile();
+        handleVideoFile(file);
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const inp = document.getElementById(fallbackInputId);
+  if (!inp) return;
+  try { inp.value = ''; } catch (e) {}
+  inp.click();
+}
+
+function safeClickInput(id) {
+  const inp = document.getElementById(id);
+  if (!inp) return;
+  try { inp.value = ''; } catch (e) {}
+  inp.click();
+}
+
+document.getElementById('btn-pick-file-top')?.addEventListener('click', () => pickSingleVideoSmart('mp4-file-input'));
+document.getElementById('btn-pick-file-bar')?.addEventListener('click', () => pickSingleVideoSmart('mp4-file-input-bar'));
+document.getElementById('btn-pick-file-2')?.addEventListener('click', () => pickSingleVideoSmart('mp4-file-input-2'));
+document.getElementById('btn-pick-folder-2')?.addEventListener('click', () => safeClickInput('mp4-folder-input'));
+
+document.querySelectorAll('.ptab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    if (btn.dataset.view === 'notes') buildExportText();
+    if (btn.dataset.view === 'sync') {
+      const target = document.querySelector(`.line-card[data-idx="${activeIdx}"]`);
+      scrollLineIntoViewport(target, true);
+    }
+  });
+});
+
+['mp4-file-input', 'mp4-file-input-bar', 'mp4-file-input-2', 'mp4-direct-native-input'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const onFilePicked = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) {
+      if (/\.(srt|vtt|txt)$/i.test(file.name)) {
+        loadSubtitleFile(file);
+        return;
+      }
+      handleVideoFile(file);
+      document.querySelector('.ptab[data-view="sync"]')?.click();
+    }
+  };
+  el.addEventListener('change', onFilePicked);
+});
+
+['srt-file-input', 'srt-direct-native-input', 'srt-file-input-top', 'srt-file-input-bar'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) loadSubtitleFile(f);
+  });
+});
+
+if (location.protocol === 'content:') {
+  const hint = document.getElementById('top-pick-hint');
+  if (hint) hint.textContent = '⚠️ 뷰어 모드입니다. 우측상단 ⋮ → [Chrome으로 열기]로 열어야 파일이 선택됩니다!';
+}
+
+document.getElementById('btn-manual-video-play').addEventListener('click', () => {
+  if (!video.src && pendingVideoFile) {
+    handleVideoFile(pendingVideoFile);
+    return;
+  }
+  video.play().then(() => {
+    document.getElementById('btn-manual-video-play').style.display = 'none';
+  }).catch(() => {
+    alert('영상 상단 플레이어의 재생(▶) 버튼을 직접 한 번 눌러 주세요.');
+  });
+});
+
+function handleFolderSelection(fileList, openDrawerInSync) {
+  const allFiles = Array.from(fileList || []);
+  const files = allFiles.filter(f =>
+    /\.mp4$/i.test(f.name) || (f.type && f.type.startsWith('video/'))
+  );
+  const subFile = allFiles.find(f => /\.(srt|vtt|txt)$/i.test(f.name));
+  if (subFile) loadSubtitleFile(subFile);
+
+  const statusEl = document.getElementById('folder-picker-status');
+  const listEl = document.getElementById('folder-video-list');
+  const drawer = document.getElementById('quick-folder-drawer');
+  const qStatus = document.getElementById('quick-folder-status');
+  const qList = document.getElementById('quick-folder-list');
+
+  listEl.innerHTML = '';
+  qList.innerHTML = '';
+
+  if (!files.length) {
+    const msg = '폴더 목록이 비어 있습니다. [📄 MP4 파일 선택]으로 직접 골라주세요.';
+    statusEl.textContent = msg;
+    qStatus.textContent = msg;
+    if (openDrawerInSync) drawer.style.display = 'block';
+    return;
+  }
+
+  files.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'ko'));
+  const summary = `폴더에서 ${files.length}개 동영상 발견 (탭해서 선택):`;
+  statusEl.textContent = summary;
+  qStatus.textContent = summary;
+
+  files.forEach((file, i) => {
+    const label = `${i + 1}. ${file.webkitRelativePath || file.name}`;
+    const onPick = () => {
+      statusEl.textContent = `재생 중: ${file.name}`;
+      qStatus.textContent = `재생 중: ${file.name}`;
+      handleVideoFile(file);
+      drawer.style.display = 'none';
+      document.querySelector('.ptab[data-view="sync"]').click();
+    };
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary';
+    btn.style.textAlign = 'left';
+    btn.style.padding = '8px 10px';
+    btn.style.fontSize = '0.82rem';
+    btn.textContent = label;
+    btn.addEventListener('click', onPick);
+    listEl.appendChild(btn);
+
+    const qBtn = document.createElement('button');
+    qBtn.type = 'button';
+    qBtn.className = 'btn btn-secondary';
+    qBtn.style.textAlign = 'left';
+    qBtn.style.padding = '7px 10px';
+    qBtn.style.fontSize = '0.8rem';
+    qBtn.textContent = label;
+    qBtn.addEventListener('click', onPick);
+    qList.appendChild(qBtn);
+  });
+
+  if (openDrawerInSync) {
+    document.querySelector('.ptab[data-view="sync"]').click();
+    drawer.style.display = 'block';
+  }
+}
+
+['mp4-folder-input', 'mp4-folder-input-top'].forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('change', (e) => {
+    handleFolderSelection(e.target.files, id !== 'mp4-folder-input');
+  });
+});
+
+document.getElementById('btn-close-folder-drawer').addEventListener('click', () => {
+  document.getElementById('quick-folder-drawer').style.display = 'none';
+});
+
+document.getElementById('btn-sync-play').addEventListener('click', () => {
+  if (video.src) {
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  } else {
+    ttsFallback = true;
+    document.getElementById('btn-toggle-tts-fallback').classList.add('active');
+    speakLine(lines[activeIdx].en);
+  }
+});
+
+document.getElementById('btn-sync-stop').addEventListener('click', () => {
+  if (video.src) { video.pause(); video.currentTime = 0; }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  userManualScrollPauseUntil = 0;
+  setActiveLine(0, true, true);
+});
+
+document.getElementById('btn-auto-follow').addEventListener('click', (e) => {
+  autoFollow = !autoFollow;
+  e.target.textContent = autoFollow ? '📜싱크ON' : '📜싱크OFF';
+  e.target.classList.toggle('active', autoFollow);
+  if (autoFollow) {
+    userManualScrollPauseUntil = 0;
+    const target = document.querySelector(`.line-card[data-idx="${activeIdx}"]`);
+    scrollLineIntoViewport(target, false);
+  }
+});
+
+document.getElementById('btn-toggle-live-sub').addEventListener('click', (e) => {
+  showLiveSub = !showLiveSub;
+  e.target.textContent = showLiveSub ? '💬 영상자막ON' : '💬 영상자막OFF';
+  updateLiveSubOverlay(activeIdx);
+});
+
+document.getElementById('btn-rate-cycle').addEventListener('click', (e) => {
+  rateIdx = (rateIdx + 1) % RATES.length;
+  const r = RATES[rateIdx];
+  video.playbackRate = r;
+  e.target.textContent = r + 'x';
+});
+
+document.getElementById('btn-font-dn').addEventListener('click', () => {
+  fontPx = Math.max(14, fontPx - 2);
+  document.documentElement.style.setProperty('--reader-font', fontPx + 'px');
+});
+document.getElementById('btn-font-up').addEventListener('click', () => {
+  fontPx = Math.min(30, fontPx + 2);
+  document.documentElement.style.setProperty('--reader-font', fontPx + 'px');
+});
+
+document.getElementById('btn-quick-save-txt').addEventListener('click', downloadTxt);
+document.getElementById('btn-download-txt').addEventListener('click', downloadTxt);
+document.getElementById('btn-copy-txt').addEventListener('click', () => {
+  navigator.clipboard?.writeText(buildExportText()).then(() => alert('회화 학습노트가 클립보드에 복사되었습니다.'));
+});
+
+document.getElementById('btn-toggle-ko-blind').addEventListener('click', () => {
+  koBlind = !koBlind;
+  renderLines();
+});
+
+document.getElementById('btn-toggle-tts-fallback').addEventListener('click', (e) => {
+  ttsFallback = !ttsFallback;
+  e.target.classList.toggle('active', ttsFallback);
+});
+
+document.getElementById('btn-apply-script').addEventListener('click', () => {
+  const parsed = parseSrtOrScript(document.getElementById('raw-script-input').value);
+  if (parsed.length === 0) return alert('대본이나 SRT 내용을 입력해 주세요.');
+  lines = parsed;
+  pinnedIndices.clear();
+  activeIdx = 0;
+  renderLines();
+  document.querySelector('.ptab[data-view="sync"]').click();
+  if (scrollViewport) scrollViewport.scrollTop = 0;
+});
+
+video.addEventListener('loadedmetadata', () => {
+  if (pendingVideoFile) {
+    showVideoNotice(`준비됨: ${pendingVideoFile.name} (${fmtTime(video.duration)})`, video.paused);
+  }
+  // 타임코드 없는 일반 TXT 대본이 이미 로드되어 있으면 영상 실제 길이에 맞춰 시간 자동 재분배
+  const rawVal = document.getElementById('raw-script-input')?.value?.trim();
+  if (rawVal && !/-->/.test(rawVal) && !/^\s*\[?\d{1,2}:\d{2}/m.test(rawVal)) {
+    const reTimed = parseSrtOrScript(rawVal);
+    if (reTimed.length) {
+      lines = reTimed;
+      renderLines();
+    }
+  }
+});
+video.addEventListener('canplay', () => {
+  placeholder.classList.add('hidden');
+  updateLiveSubOverlay(activeIdx);
+});
+video.addEventListener('error', () => {
+  const errCode = video.error ? video.error.code : 0;
+  placeholder.classList.remove('hidden');
+  showVideoNotice(
+    `영상 연결 오류(코드 ${errCode}). [📄 MP4 파일 선택]으로 다시 골라보세요.`,
+    false
+  );
+});
+
+function syncByVideoTime(forceScroll = false) {
+  if (!lines.length) return;
+  const t = (video.currentTime || 0) - (window.subtitleOffset||0);
+  let idx = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (t >= lines[i].start) idx = i; else break;
+  }
+  if (idx !== activeIdx || forceScroll) {
+    setActiveLine(idx, true, forceScroll);
+    if (ttsFallback && !forceScroll) speakLine(lines[idx].en);
+  } else {
+    updateSyncIndicator();
+  }
+}
+
+video.addEventListener('timeupdate', () => syncByVideoTime(false));
+video.addEventListener('play', () => { userManualScrollPauseUntil = 0; syncByVideoTime(true); });
+video.addEventListener('seeked', () => {
+  userManualScrollPauseUntil = 0;
+  syncByVideoTime(true);
+});
+
+setInterval(() => {
+  if (video && !video.paused && !video.ended && video.src) {
+    syncByVideoTime(false);
+  }
+}, 250);
+
+document.getElementById('script-list').addEventListener('click', (e) => {
+  const seekEl = e.target.closest('[data-seek]');
+  if (seekEl) {
+    const sec = parseFloat(seekEl.dataset.seek);
+    userManualScrollPauseUntil = 0;
+    if (video.src) { video.currentTime = sec; video.play().catch(() => {}); }
+    const idx = parseInt(seekEl.closest('.line-card').dataset.idx, 10);
+    setActiveLine(idx, true, false);
+    if (!video.src || ttsFallback) speakLine(lines[idx].en);
+    return;
+  }
+  const speakBtn = e.target.closest('[data-speak]');
+  if (speakBtn) {
+    const idx = parseInt(speakBtn.dataset.speak, 10);
+    setActiveLine(idx, false);
+    speakLine(lines[idx].en);
+    return;
+  }
+  const pinBtn = e.target.closest('[data-pin]');
+  if (pinBtn) {
+    const idx = parseInt(pinBtn.dataset.pin, 10);
+    if (pinnedIndices.has(idx)) pinnedIndices.delete(idx);
+    else pinnedIndices.add(idx);
+    renderLines();
+    return;
+  }
+  const wordEl = e.target.closest('.word-tap');
+  if (wordEl) {
+    const w = wordEl.dataset.w;
+    document.getElementById('dict-word').innerHTML = `단어: <strong style="color:#fde047;">${escapeHtml(w)}</strong>`;
+    document.getElementById('dict-naver').href = `https://en.dict.naver.com/#/search?query=${encodeURIComponent(w)}`;
+    document.getElementById('dict-toast').style.display = 'flex';
+  }
+});
+
+document.getElementById('dict-close').addEventListener('click', () => {
+  document.getElementById('dict-toast').style.display = 'none';
+});
+
+renderLines();
+</script>
+<script>window.subtitleOffset=0;function updOff(){var e=document.getElementById("offset-indicator");if(e)e.textContent=(window.subtitleOffset>0?"+":"")+window.subtitleOffset+"초";if(typeof syncByVideoTime==="function")syncByVideoTime(true);}document.getElementById("btn-offset-minus").onclick=function(){window.subtitleOffset-=1;updOff();};document.getElementById("btn-offset-plus").onclick=function(){window.subtitleOffset+=1;updOff();};</script></body>
+</html>

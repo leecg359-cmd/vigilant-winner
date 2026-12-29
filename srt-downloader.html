@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRT 자막 다운로드 PRO</title>
+<style>
+body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:16px}
+.card{max-width:760px;margin:0 auto;background:#1e293b;border-radius:16px;padding:18px}
+h1{font-size:22px;margin:0 0 6px}.sub{color:#94a3b8;font-size:14px;margin-bottom:16px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea,select{width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-size:15px}
+textarea{min-height:150px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{flex:1;min-width:140px;padding:13px;border:0;border-radius:11px;font-weight:800;font-size:15px;cursor:pointer}
+.primary{background:#2563eb;color:#fff}.green{background:#16a34a;color:#fff}.gray{background:#334155;color:#e2e8f0}
+a.btn{flex:1;min-width:140px;text-align:center;padding:13px;border-radius:11px;background:#334155;color:#e2e8f0;text-decoration:none;font-weight:800}
+#status{margin-top:12px;color:#5eead4;font-weight:700}
+.small{color:#94a3b8;font-size:13px;line-height:1.5}
+</style></head><body><div class="card">
+<h1>🎬 SRT 자막 다운로드 PRO</h1>
+<div class="sub">영상 제목으로 자막을 찾거나, 대본을 붙여넣으면 문장 단위 SRT를 자동 생성합니다.</div>
+
+<label>영상 제목 또는 유튜브 주소</label>
+<input id="title" placeholder="예: Friends Season 1 Episode 1 또는 유튜브 주소">
+<div class="row">
+<a class="btn" id="link-tactiq" target="_blank">Tactiq</a>
+<a class="btn" id="link-downsub" target="_blank">DownSub</a>
+<a class="btn" id="link-ytio" target="_blank">youtube-transcript.io</a>
+<a class="btn" id="link-notegpt" target="_blank">YouTube Subtitle Downloader</a>
+<a class="btn" id="link-youtube" target="_blank">유튜브 검색</a>
+</div>
+
+<label>영어 대본 붙여넣기 (한 줄씩 또는 문장 단위)</label>
+<textarea id="enText" placeholder="영어 자막/대본을 붙여넣으세요"></textarea>
+<label>한글 해석 (선택, 영어와 같은 줄 수)</label>
+<textarea id="koText" placeholder="한글 해석을 줄 맞춰 붙여넣으세요 (없으면 비워두기)"></textarea>
+
+<label>시작 시간(초) / 문장당 기본 길이</label>
+<div class="row">
+<input id="startSec" type="number" value="0" style="flex:1">
+<select id="speed" style="flex:1"><option value="0.35">빠르게</option><option value="0.45" selected>보통</option><option value="0.6">느리게</option></select>
+</div>
+
+<div class="row">
+<button class="primary" onclick="makeSRT('dual')">📥 영한 통합 SRT</button>
+<button class="green" onclick="makeSRT('en')">📥 영어 SRT</button>
+<button class="gray" onclick="copySRT()">📋 복사</button>
+</div>
+<div id="status"></div>
+<label>생성된 SRT 미리보기</label>
+<textarea id="out" readonly></textarea>
+<p class="small">알고리즘: 문장을 자동으로 나누고, 단어 수에 비례해 시간을 배분합니다. 실제 영상과 어긋나면 싱크스튜디오에서 시작 시간을 조절하세요. 자막 사이트에서 받은 SRT는 그대로 싱크스튜디오에서 불러오시면 됩니다.</p>
+</div>
+<script>
+function q(){return encodeURIComponent(document.getElementById('title').value.trim()||'subtitle');}
+function refreshLinks(){
+ document.getElementById('link-tactiq').href='https://tactiq.io/tools/youtube-transcript';
+ document.getElementById('link-downsub').href='https://downsub.com/';
+ document.getElementById('link-ytio').href='https://youtube-transcript.io/';
+ document.getElementById('link-notegpt').href='https://notegpt.io/youtube-subtitle-downloader';
+ document.getElementById('link-youtube').href='https://www.youtube.com/results?search_query='+q();
+}
+document.getElementById('title').addEventListener('input',refreshLinks);refreshLinks();
+function splitSentences(t){
+ return t.replace(/\r/g,'').split(/\n+/).flatMap(line=>{
+   line=line.trim(); if(!line) return [];
+   const parts=line.match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g);
+   return parts?parts.map(x=>x.trim()).filter(Boolean):[line];
+ });
+}
+function fmt(sec){
+ sec=Math.max(0,sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=Math.floor(sec%60),ms=Math.round((sec%1)*1000);
+ return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+','+String(ms).padStart(3,'0');
+}
+function build(mode){
+ const en=splitSentences(document.getElementById('enText').value);
+ const ko=document.getElementById('koText').value.replace(/\r/g,'').split(/\n+/).map(x=>x.trim());
+ let t=parseFloat(document.getElementById('startSec').value)||0;
+ const per=parseFloat(document.getElementById('speed').value)||0.45;
+ return en.map((line,i)=>{
+   const words=line.split(/\s+/).length;
+   const dur=Math.max(1.6,Math.min(7,words*per+0.8));
+   const block=(i+1)+'\n'+fmt(t)+' --> '+fmt(t+dur)+'\n'+line+(mode==='dual'&&ko[i]?'\n'+ko[i]:'');
+   t+=dur+0.15; return block;
+ }).join('\n\n')+'\n';
+}
+function makeSRT(mode){
+ const en=document.getElementById('enText').value.trim();
+ if(!en){alert('영어 대본을 먼저 붙여넣어 주세요.');return;}
+ const content=build(mode);
+ document.getElementById('out').value=content;
+ const name=(document.getElementById('title').value.trim()||'subtitle').replace(/[\\/:*?"<>|]/g,'')+(mode==='dual'?'_영한':'_en')+'.srt';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ document.getElementById('status').textContent='✅ '+name+' 다운로드 시작';
+}
+function copySRT(){
+ const out=document.getElementById('out');
+ if(!out.value) out.value=build('dual');
+ navigator.clipboard&&navigator.clipboard.writeText(out.value);
+ document.getElementById('status').textContent='✅ SRT 텍스트 복사됨';
+}
+</script></body></html>
